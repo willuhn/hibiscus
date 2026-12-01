@@ -17,6 +17,7 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.rmi.RemoteException;
 import java.text.DateFormat;
+import java.text.DecimalFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -43,6 +44,7 @@ import org.xml.sax.SAXException;
 
 import de.willuhn.io.IOUtil;
 import de.willuhn.jameica.hbci.HBCI;
+import de.willuhn.jameica.hbci.HBCIProperties;
 import de.willuhn.jameica.hbci.Settings;
 import de.willuhn.jameica.hbci.gui.action.Open;
 import de.willuhn.jameica.hbci.rmi.AuslandsUeberweisung;
@@ -103,6 +105,11 @@ public class XRechnungImporter implements Importer
     try
     {
       boolean gutschrift = false;
+      BigDecimal amount  = null;
+      String reference   = null;
+      Date issueDate     = null;
+      String customer    = null;
+      String skontoHint  = null;
       
       final Document doc = this.getDocument(is);
       if (doc == null)
@@ -143,6 +150,7 @@ public class XRechnungImporter implements Importer
         if (d != null)
         {
           d = d.setScale(2);
+          amount = d;
           gutschrift = (d.compareTo(BigDecimal.ZERO) < 0);
           u.setBetrag(d.doubleValue());
         }
@@ -185,8 +193,21 @@ public class XRechnungImporter implements Importer
         {
           u.setEndtoEndId(ref);
           u.setPmtInfId(ref);
-          u.setZweck(ref);
+          reference = ref;
         }
+      }
+      //
+      ////////////////////////////////////////////////////////////
+
+      ////////////////////////////////////////////////////////////
+      // Kundennummer (BT-46 Buyer identifier)
+      {
+        String id = this.xpath(doc,xpath,"//*[local-name() = 'BuyerTradeParty']/*[local-name() = 'ID']");
+        if (id == null || id.isBlank())
+          id = this.xpath(doc,xpath,"//*[local-name() = 'AccountingCustomerParty']/*[local-name() = 'Party']/*[local-name() = 'PartyIdentification']/*[local-name() = 'ID']");
+
+        if (id != null && !id.isBlank() && !Objects.equals(id.trim(),reference != null ? reference.trim() : null))
+          customer = id.trim();
       }
       //
       ////////////////////////////////////////////////////////////
@@ -218,6 +239,7 @@ public class XRechnungImporter implements Importer
         Date issued = this.parseDate(this.xpath(doc,xpath,"//*[local-name() = 'ExchangedDocument']/*[local-name() = 'IssueDateTime']/*[local-name() = 'DateTimeString']"));
         if (issued == null)
           issued = this.parseDate(this.xpath(doc,xpath,"//*[local-name() = 'Invoice']/*[local-name() = 'IssueDate']"));
+        issueDate = issued;
 
         if (due != null)
         {
@@ -239,6 +261,64 @@ public class XRechnungImporter implements Importer
           else
             Logger.info("issue date too far in the past - will be ignored: " + issued);
         }
+      }
+      //
+      ////////////////////////////////////////////////////////////
+
+      ////////////////////////////////////////////////////////////
+      // Skonto
+      if (!gutschrift)
+      {
+        final XRechnungSkonto skonto = XRechnungSkonto.compute(XRechnungSkonto.parse(doc,xpath),amount,issueDate,new Date());
+        if (skonto != null)
+        {
+          final BigDecimal discount = skonto.getDiscount();
+          u.setBetrag(amount.subtract(discount).doubleValue());
+
+          final BigDecimal percent = skonto.getPercent();
+          skontoHint = percent != null ?
+              i18n.tr("(abzgl. {0}% Skonto)",new DecimalFormat("0.##").format(percent)) :
+              i18n.tr("(abzgl. {0} {1} Skonto)",HBCI.DECIMALFORMAT.format(discount),HBCIProperties.CURRENCY_DEFAULT_DE);
+
+          // Die Zahlung muss innerhalb der Skonto-Frist erfolgen
+          final Date termin = u.getTermin();
+          final Date deadline = skonto.getDeadline();
+          if (termin != null && termin.after(deadline))
+            u.setTermin(deadline);
+
+          Logger.info("applied discount of " + discount + " (" + percent + "%), deadline: " + deadline);
+        }
+      }
+      //
+      ////////////////////////////////////////////////////////////
+
+      ////////////////////////////////////////////////////////////
+      // Verwendungszweck
+      {
+        String zweck = null;
+        final boolean haveRef = reference != null && !reference.isBlank();
+        if (customer != null)
+          zweck = haveRef ? i18n.tr("Rechnung {0}, Kundennr. {1}",reference,customer) : i18n.tr("Kundennr. {0}",customer);
+        else if (haveRef)
+          zweck = reference;
+
+        if (skontoHint != null)
+        {
+          // Sicherstellen, dass der Skonto-Hinweis nicht abgeschnitten wird
+          if (zweck != null)
+          {
+            final int max = HBCIProperties.HBCI_SEPATRANSFER_USAGE_MAXLENGTH - skontoHint.length() - 1;
+            if (zweck.length() > max)
+              zweck = zweck.substring(0,Math.max(0,max)).trim();
+          }
+          zweck = (zweck != null && !zweck.isBlank()) ? (zweck + " " + skontoHint) : skontoHint;
+        }
+
+        if (zweck != null && zweck.length() > HBCIProperties.HBCI_SEPATRANSFER_USAGE_MAXLENGTH)
+          zweck = zweck.substring(0,HBCIProperties.HBCI_SEPATRANSFER_USAGE_MAXLENGTH);
+
+        if (zweck != null && !zweck.isBlank())
+          u.setZweck(zweck);
       }
       //
       ////////////////////////////////////////////////////////////

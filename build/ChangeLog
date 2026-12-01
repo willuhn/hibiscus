@@ -1,5 +1,6 @@
 HEAD 2.13 (nightly)
 
+  * NEW: 1197 Untersützung für Skonto und Kundennummer beim Import von XRechnung/Zugferd
   * NEW: 1196 Funktion zum Kopieren des Saldo im Kontextmenü von Konten
   * NEW: 1195 iban-commons aktualisiert auf 1.8.12
   * NEW: 1194 Zulässige Zeichen im Empfängernamen ergänzt
