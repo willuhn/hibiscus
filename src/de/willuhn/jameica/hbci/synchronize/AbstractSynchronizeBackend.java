@@ -14,8 +14,10 @@ import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Set;
 
 import de.willuhn.datasource.BeanUtil;
 import de.willuhn.jameica.hbci.HBCI;
@@ -26,6 +28,7 @@ import de.willuhn.jameica.hbci.gui.DialogFactory;
 import de.willuhn.jameica.hbci.rmi.Konto;
 import de.willuhn.jameica.hbci.rmi.KontoType;
 import de.willuhn.jameica.hbci.synchronize.jobs.SynchronizeJob;
+import de.willuhn.jameica.hbci.util.BankReturnCodeHints;
 import de.willuhn.jameica.messaging.QueryMessage;
 import de.willuhn.jameica.messaging.StatusBarMessage;
 import de.willuhn.jameica.services.BeanService;
@@ -486,9 +489,19 @@ public abstract class AbstractSynchronizeBackend<T extends SynchronizeJobProvide
       this.monitor.log("");
       this.monitor.log("*****************************************************");
       this.monitor.log(title + ":");
+      final Set<String> hinted = new HashSet<String>();
       for (String m:messages)
       {
         this.monitor.log("   " + m);
+
+        // Zu bekannten Rueckmeldecodes einen Hinweis zur Behebung ausgeben - pro Code nur einmal
+        final BankReturnCodeHints.Hint hint = BankReturnCodeHints.find(m);
+        if (hint != null && hinted.add(hint.getCode()))
+        {
+          this.monitor.log("     " + i18n.tr("Hinweis: {0}",i18n.tr(hint.getText())));
+          if (hint.getUrl() != null)
+            this.monitor.log("     " + i18n.tr("Siehe: {0}",hint.getUrl()));
+        }
       }
       this.monitor.log("*****************************************************");
     }
