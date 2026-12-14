@@ -55,7 +55,7 @@ public class TerminInput extends DateInput
     
     this.setName(i18n.tr("Erinnerungstermin"));
     this.setTitle(i18n.tr("Erinnerung"));
-    this.setText(i18n.tr("Bitte wählen Sie ein Datum aus, zu dem\nHibiscus Sie an den Auftrag erinnern soll."));
+    this.setText(i18n.tr("Bitte wählen Sie ein Datum aus, zu dem\nHibiscus Sie an den Auftrag erinnern bzw. er von der Bank ausgeführt werden soll."));
     this.setComment("");
     this.setMandatory(true);
     
