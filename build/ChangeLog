@@ -1,4 +1,4 @@
-HEAD 2.13 (nightly)
+2026-12-16 Version 2.14.0
 
   * NEW: 1198 Update auf HBCI4Java 4.1.18 - https://github.com/hbci4j/hbci4java/releases/tag/hbci4j-core-4.1.18
   * NEW: 1197 Untersützung für Skonto und Kundennummer beim Import von XRechnung/Zugferd
