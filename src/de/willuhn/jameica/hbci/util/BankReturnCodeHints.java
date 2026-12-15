@@ -50,12 +50,8 @@ public class BankReturnCodeHints
         null);
     add(m,"9075","Die Bank verlangt eine starke Kundenauthentifizierung (TAN). Die eigentliche Ursache steht meist in einer Meldung davor. Hilft das nicht, setzen Sie das TAN-Verfahren zurück und synchronisieren Sie den Bank-Zugang.",
         WIKI + "support:list:tan-verfahren#tan-verfahren_wechseln");
-    add(m,"3956","Die Freigabe des Auftrages in der App der Bank steht noch aus. Bitte bestätigen Sie den Auftrag in der App.",
-        WIKI + "support:list:tan-verfahren#pushtan_20_direktfreigabe");
     add(m,"9078","Die Bank erkennt das Banking-Programm nicht als registriert. Ursache ist meist eine veraltete Version. Aktualisieren Sie Hibiscus und synchronisieren Sie anschließend den Bank-Zugang.",
         WIKI + "support:faq#bpd_aktualisieren_synchronisieren");
-    add(m,"9400","Die Bank erlaubt keinen anonymen Dialog. Hibiscus ruft die Bank-Parameter dann mit Anmeldung ab. Die Meldung ist in der Regel harmlos.",
-        null);
     add(m,"9010","Häufige Ursachen: Der abgefragte Zeitraum ist für die Bank zu groß, oder (bei Schlüsseldatei) es ist bei der Bank bereits ein Schlüssel hinterlegt.",
         WIKI + "support:faq#schluesseldatei_schluesseleinreichung_wurde_abgelehnt");
     add(m,"9210","Häufige Ursachen: Die PIN wurde nach Fehleingaben gesperrt, oder das Konto ist mit dieser Benutzerkennung nicht abrufbar (z.B. Konto einer anderen Person - dafür ist ein eigener Bank-Zugang nötig).",
