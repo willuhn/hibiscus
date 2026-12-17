@@ -7,8 +7,14 @@ import de.willuhn.jameica.hbci.rmi.SepaTerminUeberweisung;
 import de.willuhn.jameica.system.Application;
 import de.willuhn.util.ApplicationException;
 
+/**
+ * Action zum Öffnen einer bankseitigen SEPA-Terminüberweisung.
+ */
 public class SepaTerminUeberweisungOpen implements Action
 {
+  /**
+   * @see de.willuhn.jameica.gui.Action#handleAction(java.lang.Object)
+   */
   @Override
   public void handleAction(Object context) throws ApplicationException
   {

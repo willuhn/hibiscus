@@ -5,8 +5,17 @@ import de.willuhn.jameica.system.Application;
 import de.willuhn.jameica.system.OperationCanceledException;
 import de.willuhn.util.ApplicationException;
 
+/**
+ * Bestätigung für Änderungen an bankseitigen SEPA-Terminüberweisungen.
+ */
 public class SepaTerminUeberweisungConfirm
 {
+  /**
+   * Fragt den Benutzer nach einer Bestätigung.
+   * @param question die anzuzeigende Frage.
+   * @return true bei Bestätigung, sonst false.
+   * @throws ApplicationException wenn die Abfrage fehlschlägt.
+   */
   public static boolean ask(String question) throws ApplicationException
   {
     try

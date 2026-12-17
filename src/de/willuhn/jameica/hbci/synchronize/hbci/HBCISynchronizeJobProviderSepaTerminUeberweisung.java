@@ -19,28 +19,37 @@ import de.willuhn.jameica.hbci.synchronize.jobs.SynchronizeJobSepaTerminUeberwei
 import de.willuhn.jameica.hbci.synchronize.jobs.SynchronizeJobSepaTerminUeberweisungList;
 import de.willuhn.logging.Logger;
 
+/**
+ * Job-Provider für bankseitige SEPA-Terminüberweisungen.
+ */
 @Lifecycle(Type.CONTEXT)
 public class HBCISynchronizeJobProviderSepaTerminUeberweisung extends AbstractHBCISynchronizeJobProvider
 {
   @Resource
   private HBCISynchronizeBackend backend;
 
+  /**
+   * @see de.willuhn.jameica.hbci.synchronize.SynchronizeJobProvider#getSynchronizeJobs(de.willuhn.jameica.hbci.rmi.Konto)
+   */
   @Override
   public List<SynchronizeJob> getSynchronizeJobs(Konto konto)
   {
     List<SynchronizeJob> jobs = new LinkedList<SynchronizeJob>();
-    for (Konto k : backend.getSynchronizeKonten(konto))
+
+    for (Konto k : this.backend.getSynchronizeKonten(konto))
     {
       try
       {
         if (!new SynchronizeOptions(k).getSyncSepaTerminUeberweisungen())
           continue;
-        if (!supports(HBCISynchronizeJobSepaTerminUeberweisungList.class,k))
+
+        if (!this.supports(HBCISynchronizeJobSepaTerminUeberweisungList.class,k))
         {
           Logger.info("scheduled transfer retrieval is not supported by the stored bank or account parameters");
           continue;
         }
-        SynchronizeJob job = backend.create(SynchronizeJobSepaTerminUeberweisungList.class,k);
+
+        SynchronizeJob job = this.backend.create(SynchronizeJobSepaTerminUeberweisungList.class,k);
         job.setContext(SynchronizeJob.CTX_ENTITY,k);
         jobs.add(job);
       }

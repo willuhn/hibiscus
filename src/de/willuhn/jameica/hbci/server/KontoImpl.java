@@ -308,9 +308,14 @@ public class KontoImpl extends AbstractHibiscusDBObject implements Konto
         sda.delete();
       }
 
+      // dann die SEPA-Termin-Ueberweisungen
       list = getSepaTerminUeberweisungen();
+      SepaTerminUeberweisung stu = null;
       while (list.hasNext())
-        ((SepaTerminUeberweisung) list.next()).delete();
+      {
+        stu = (SepaTerminUeberweisung) list.next();
+        stu.delete();
+      }
       
       // noch die Lastschriften
       list = getLastschriften();
@@ -612,6 +617,9 @@ public class KontoImpl extends AbstractHibiscusDBObject implements Konto
     return list;
   }
 
+  /**
+   * @see de.willuhn.jameica.hbci.rmi.Konto#getSepaTerminUeberweisungen()
+   */
   public DBIterator getSepaTerminUeberweisungen() throws RemoteException
   {
     DBIterator list = getService().createList(SepaTerminUeberweisung.class);

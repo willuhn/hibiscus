@@ -53,23 +53,34 @@ final class SepaTerminPain
   private final Element transaction;
   private final URL schema;
 
+  /**
+   * Uebernimmt und prueft ein PAIN-Dokument.
+   * @param document das Bankdokument.
+   * @throws Exception wenn das Dokument nicht verarbeitet werden kann.
+   */
   private SepaTerminPain(Document document) throws Exception
   {
     this.document = document;
     this.namespace = document.getDocumentElement().getNamespaceURI();
-    require(namespace != null && namespace.startsWith("urn:iso:std:iso:20022:tech:xsd:pain.001."),
+    require(this.namespace != null && this.namespace.startsWith("urn:iso:std:iso:20022:tech:xsd:pain.001."),
         "Unbekanntes PAIN-Schema");
-    SepaVersion version = SepaVersion.byURN(namespace);
+    SepaVersion version = SepaVersion.byURN(this.namespace);
     this.schema = SepaTerminPain.class.getResource("/" + version.getFile());
-    require(schema != null,"PAIN-Schema ist lokal nicht vorhanden");
-    validate();
+    require(this.schema != null,"PAIN-Schema ist lokal nicht vorhanden");
+    this.validate();
     Element initiation = required(document.getDocumentElement(),"CstmrCdtTrfInitn");
     this.header = required(initiation,"GrpHdr");
     this.payment = required(initiation,"PmtInf");
-    this.transaction = required(payment,"CdtTrfTxInf");
-    checkPayment();
+    this.transaction = required(this.payment,"CdtTrfTxInf");
+    this.checkPayment();
   }
 
+  /**
+   * Liest und prueft das von HBCI4Java gelieferte PAIN-Dokument.
+   * @param xml das Dokument als Binaerstring.
+   * @return das gepruefte Dokument.
+   * @throws Exception wenn das Dokument nicht verarbeitet werden kann.
+   */
   static SepaTerminPain parse(String xml) throws Exception
   {
     require(xml != null,"PAIN-Dokument fehlt");
@@ -86,13 +97,27 @@ final class SepaTerminPain
     javax.xml.parsers.DocumentBuilder builder = factory.newDocumentBuilder();
     builder.setErrorHandler(new DefaultHandler()
     {
-      public void error(SAXParseException e) throws SAXParseException { throw e; }
-      public void fatalError(SAXParseException e) throws SAXParseException { throw e; }
+      public void error(SAXParseException e) throws SAXParseException
+      {
+        throw e;
+      }
+
+      public void fatalError(SAXParseException e) throws SAXParseException
+      {
+        throw e;
+      }
     });
     // HBCI4Java liefert XML als Binaerstring, nicht als bereits dekodierten Text.
     return new SepaTerminPain(builder.parse(new ByteArrayInputStream(xml.getBytes(StandardCharsets.ISO_8859_1))));
   }
 
+  /**
+   * Uebernimmt Vergleichswerte und, soweit auswertbar, XML-Zusatzdaten aus dem Bankauftrag.
+   * @param xml das PAIN-Dokument als Binaerstring.
+   * @param target die abgerufene Terminzahlung.
+   * @param konto das Auftraggeberkonto.
+   * @throws RemoteException bei einem Zugriffsfehler.
+   */
   static void read(String xml, SepaTerminUeberweisungImpl target, Konto konto) throws RemoteException
   {
     String account = konto.getIban();
@@ -135,6 +160,9 @@ final class SepaTerminPain
   /**
    * Ausschliesslich die sechs Eingabefelder vergleichen. Nicht angezeigte
    * XML-Zusatzdaten bleiben aus dem frischen Dokument erhalten.
+   * @param order die abgerufene Terminzahlung.
+   * @return die beim Abruf gespeicherten Vergleichswerte.
+   * @throws RemoteException bei einem Zugriffsfehler.
    */
   static Map<String,String> baseline(SepaTerminUeberweisung order) throws RemoteException
   {
@@ -148,6 +176,12 @@ final class SepaTerminPain
     return values;
   }
 
+  /**
+   * Ermittelt die aktuell angezeigten Eingabewerte.
+   * @param order die Terminzahlung.
+   * @return die Eingabewerte.
+   * @throws RemoteException bei einem Zugriffsfehler.
+   */
   static Map<String,String> displayed(SepaTerminUeberweisung order) throws RemoteException
   {
     Map<String,String> values = new LinkedHashMap<String,String>();
@@ -160,28 +194,46 @@ final class SepaTerminPain
     return values;
   }
 
+  /**
+   * Ermittelt die geaenderten Eingabewerte.
+   * @param before die urspruenglichen Werte.
+   * @param after die aktuellen Werte.
+   * @return die geaenderten Felder mit altem und neuem Wert.
+   */
   static Map<String,String[]> changes(Map<String,String> before, Map<String,String> after)
   {
     Map<String,String[]> changes = new LinkedHashMap<String,String[]>();
     for (String key : before.keySet())
+    {
       if (!Objects.equals(normalize(before.get(key)),normalize(after.get(key))))
         changes.put(key,new String[]{normalize(before.get(key)),normalize(after.get(key))});
+    }
     return changes;
   }
 
+  /**
+   * Prueft, ob die angezeigten Werte noch dem Bankdokument entsprechen.
+   * @param expected die beim Abruf gespeicherten Werte.
+   */
   void checkUnchanged(Map<String,String> expected)
   {
-    Map<String,String> current = values();
+    Map<String,String> current = this.values();
     // Auch beim Loeschen keine andere als die angezeigte Zahlung bestaetigen.
     // Das gilt fuer alle Eingabefelder, nicht nur fuer vom Nutzer geaenderte.
     for (String key : expected.keySet())
+    {
       require(Objects.equals(normalize(current.get(key)),normalize(expected.get(key))),
           "Bankauftrag wurde zwischenzeitlich geaendert (" + key + "); bitte Bestand neu laden");
+    }
   }
 
+  /**
+   * Uebertraegt geaenderte Eingabewerte in das gepruefte Bankdokument.
+   * @param changes die Felder mit altem und neuem Wert.
+   */
   void apply(Map<String,String[]> changes)
   {
-    Map<String,String> current = values();
+    Map<String,String> current = this.values();
     for (Map.Entry<String,String[]> entry : changes.entrySet())
     {
       String[] change = entry.getValue();
@@ -193,100 +245,125 @@ final class SepaTerminPain
     // entwerten: eine neue IBAN mit der alten Glaeubigeridentitaet waere falsch.
     if (changes.containsKey("name") || changes.containsKey("iban"))
     {
-      Element creditor = required(transaction,"Cdtr");
-      require(!hasOtherChildren(creditor,"Nm") && child(transaction,"UltmtCdtr") == null &&
-          child(transaction,"RltdRmtInf") == null && child(transaction,"RmtInf/Strd") == null,
+      Element creditor = required(this.transaction,"Cdtr");
+      require(!hasOtherChildren(creditor,"Nm") && child(this.transaction,"UltmtCdtr") == null &&
+          child(this.transaction,"RltdRmtInf") == null && child(this.transaction,"RmtInf/Strd") == null,
           "Empfaenger hat zusaetzliche Identitaets- oder Referenzdaten; Aenderung hier nicht sicher moeglich");
     }
     if (changes.containsKey("usage"))
     {
-      Element remittance = child(transaction,"RmtInf");
+      Element remittance = child(this.transaction,"RmtInf");
       require(remittance == null || (!hasOtherChildren(remittance,"Ustrd") && count(remittance,"Ustrd") <= 1),
           "Strukturierter oder mehrteiliger Verwendungszweck kann hier nicht ersetzt werden");
     }
     if (changes.containsKey("amount"))
-      require(child(transaction,"RmtInf/Strd") == null && child(transaction,"Tax") == null &&
-          child(transaction,"RgltryRptg") == null,
+      require(child(this.transaction,"RmtInf/Strd") == null && child(this.transaction,"Tax") == null &&
+          child(this.transaction,"RgltryRptg") == null,
           "Betrag hat zusaetzliche Belegdaten; Aenderung hier nicht sicher moeglich");
 
     for (Map.Entry<String,String[]> entry : changes.entrySet())
     {
       String key = entry.getKey();
       String value = entry.getValue()[1];
-      if ("name".equals(key)) set(required(transaction,"Cdtr"),"Nm",value);
-      else if ("iban".equals(key)) set(required(transaction,"CdtrAcct/Id"),"IBAN",value);
-      else if ("bic".equals(key)) setBic(value);
-      else if ("usage".equals(key)) setUsage(value);
+      if ("name".equals(key))
+        set(required(this.transaction,"Cdtr"),"Nm",value);
+      else if ("iban".equals(key))
+        set(required(this.transaction,"CdtrAcct/Id"),"IBAN",value);
+      else if ("bic".equals(key))
+        this.setBic(value);
+      else if ("usage".equals(key))
+        this.setUsage(value);
       else if ("amount".equals(key))
       {
-        set(required(transaction,"Amt"),"InstdAmt",value);
-        if (child(header,"CtrlSum") != null) set(header,"CtrlSum",value);
-        if (child(payment,"CtrlSum") != null) set(payment,"CtrlSum",value);
+        set(required(this.transaction,"Amt"),"InstdAmt",value);
+        if (child(this.header,"CtrlSum") != null)
+          set(this.header,"CtrlSum",value);
+        if (child(this.payment,"CtrlSum") != null)
+          set(this.payment,"CtrlSum",value);
       }
       else if ("date".equals(key))
       {
-        Element execution = required(payment,"ReqdExctnDt");
+        Element execution = required(this.payment,"ReqdExctnDt");
         Element day = child(execution,"Dt");
-        if (day == null) day = execution;
+        if (day == null)
+          day = execution;
         ZoneOffset offset = DateTimeFormatter.ISO_DATE.parse(day.getTextContent().trim()).query(TemporalQueries.offset());
         day.setTextContent(value + (offset == null ? "" : offset.getId()));
       }
     }
-    checkPayment();
+    this.checkPayment();
   }
 
+  /**
+   * Liest die Vergleichswerte und Zusatzkennungen aus dem Bankdokument.
+   * @return die Werte des Auftrags.
+   */
   Map<String,String> values()
   {
     Map<String,String> values = new LinkedHashMap<String,String>();
-    values.put("name",text(transaction,"Cdtr/Nm"));
-    values.put("iban",text(transaction,"CdtrAcct/Id/IBAN"));
-    values.put("bic",bic(transaction,"CdtrAgt"));
+    values.put("name",text(this.transaction,"Cdtr/Nm"));
+    values.put("iban",text(this.transaction,"CdtrAcct/Id/IBAN"));
+    values.put("bic",this.bic(this.transaction,"CdtrAgt"));
     // Dieselbe Darstellung wie der HBCI4Java-Parser verwenden, sonst wuerden
-    // mehrere Ustrd-Zeilen schon ohne bankaenderung einen Konflikt erzeugen.
+    // mehrere Ustrd-Zeilen schon ohne Bankaenderung einen Konflikt erzeugen.
     // Die einzelnen Texte/Strd bleiben unabhaengig davon im DOM erhalten.
-    values.put("usage",usage(child(transaction,"RmtInf")));
-    values.put("amount",decimal(text(transaction,"Amt/InstdAmt")).stripTrailingZeros().toPlainString());
-    Element execution = required(payment,"ReqdExctnDt");
+    values.put("usage",usage(child(this.transaction,"RmtInf")));
+    values.put("amount",decimal(text(this.transaction,"Amt/InstdAmt")).stripTrailingZeros().toPlainString());
+    Element execution = required(this.payment,"ReqdExctnDt");
     String day = child(execution,"Dt") != null ? text(execution,"Dt") : execution.getTextContent();
     values.put("date",LocalDate.parse(day.trim(),DateTimeFormatter.ISO_DATE).toString());
-    values.put("endtoendid",text(transaction,"PmtId/EndToEndId"));
-    values.put("pmtinfid",text(payment,"PmtInfId"));
-    values.put("purposecode",text(transaction,"Purp/Cd"));
+    values.put("endtoendid",text(this.transaction,"PmtId/EndToEndId"));
+    values.put("pmtinfid",text(this.payment,"PmtInfId"));
+    values.put("purposecode",text(this.transaction,"Purp/Cd"));
     return values;
   }
 
+  /**
+   * Prueft das Auftraggeberkonto des Bankdokuments.
+   * @param iban die erwartete IBAN.
+   */
   void checkAccount(String iban)
   {
-    require(Objects.equals(iban,text(payment,"DbtrAcct/Id/IBAN")),"Abweichendes Auftraggeberkonto");
+    require(Objects.equals(iban,text(this.payment,"DbtrAcct/Id/IBAN")),"Abweichendes Auftraggeberkonto");
   }
 
+  /**
+   * Ermittelt den Deskriptor fuer das ausgehende Dokument.
+   * @param descriptor der von der Bank gemeldete Deskriptor.
+   * @return der Namespace des geprueften Dokuments.
+   */
   String descriptor(String descriptor)
   {
-    // Bei Aenderungen muss das Schema des abgerufenen Auftrags erhalten bleiben.
-    // Den ausgehenden Deskriptor deshalb aus dem bereits XSD-geprueften XML
-    // ableiten, auch wenn die Bank einen widerspruechlichen Deskriptor liefert.
+    // FinTS verlangt bei Aenderungen das Schema des abgerufenen Auftrags.
+    // Bei widerspruechlichem Deskriptor priorisieren wir zur Kompatibilitaet
+    // das bereits XSD-gepruefte XML als unsere eigene Entscheidung.
     if (descriptor != null && !descriptor.trim().isEmpty())
     {
       try
       {
         SepaVersion reported = SepaVersion.byURN(descriptor);
-        if (!SepaVersion.byURN(namespace).equals(reported))
+        if (!SepaVersion.byURN(this.namespace).equals(reported))
           Logger.warn("SEPA-Terminzahlung: Abweichender SEPA-Deskriptor (" +
               reported.getType() + ", " + reported.getMajor() + "." + reported.getMinor() +
-              "); verwende geprueftes XML-Schema " + namespace);
+              "); verwende geprueftes XML-Schema " + this.namespace);
       }
       catch (IllegalArgumentException e)
       {
         // Den ungeprueften Banktext nicht loggen; er kann beliebige Daten enthalten.
-        Logger.warn("SEPA-Terminzahlung: Unbekannter SEPA-Deskriptor; verwende geprueftes XML-Schema " + namespace);
+        Logger.warn("SEPA-Terminzahlung: Unbekannter SEPA-Deskriptor; verwende geprueftes XML-Schema " + this.namespace);
       }
     }
-    return namespace;
+    return this.namespace;
   }
 
+  /**
+   * Prueft und serialisiert das Dokument fuer HBCI4Java.
+   * @return das Dokument als Binaerstring.
+   * @throws Exception wenn das Dokument nicht serialisiert werden kann.
+   */
   String serialize() throws Exception
   {
-    validate();
+    this.validate();
     TransformerFactory factory = TransformerFactory.newInstance();
     factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING,true);
     factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD,"");
@@ -294,56 +371,87 @@ final class SepaTerminPain
     Transformer transformer = factory.newTransformer();
     transformer.setOutputProperty(OutputKeys.ENCODING,"UTF-8");
     ByteArrayOutputStream output = new ByteArrayOutputStream();
-    transformer.transform(new DOMSource(document),new StreamResult(output));
+    transformer.transform(new DOMSource(this.document),new StreamResult(output));
     return new String(output.toByteArray(),StandardCharsets.ISO_8859_1);
   }
 
-  String sourceName() { return text(payment,"Dbtr/Nm"); }
-  String sourceBic() { return bic(payment,"DbtrAgt"); }
-  String messageId() { return text(header,"MsgId"); }
+  /**
+   * @return der Name des Auftraggebers.
+   */
+  String sourceName()
+  {
+    return text(this.payment,"Dbtr/Nm");
+  }
 
+  /**
+   * @return der BIC der Auftraggeberbank.
+   */
+  String sourceBic()
+  {
+    return this.bic(this.payment,"DbtrAgt");
+  }
+
+  /**
+   * @return die Nachrichtenkennung des Bankdokuments.
+   */
+  String messageId()
+  {
+    return text(this.header,"MsgId");
+  }
+
+  /**
+   * Prueft, ob das Dokument eine unterstuetzte einzelne SEPA-Zahlung enthaelt.
+   */
   private void checkPayment()
   {
-    require("TRF".equals(text(payment,"PmtMtd")) && decimal(text(header,"NbOfTxs")).compareTo(BigDecimal.ONE) == 0,
+    require("TRF".equals(text(this.payment,"PmtMtd")) && decimal(text(this.header,"NbOfTxs")).compareTo(BigDecimal.ONE) == 0,
         "Keine einzelne SEPA-Ueberweisung");
-    String count = text(payment,"NbOfTxs");
+    String count = text(this.payment,"NbOfTxs");
     require(count == null || decimal(count).compareTo(BigDecimal.ONE) == 0,"Abweichende Anzahl Zahlungen");
-    optional(payment,"PmtTpInf/SvcLvl/Cd","SEPA");
-    optional(transaction,"PmtTpInf/SvcLvl/Cd","SEPA");
-    optional(payment,"ChrgBr","SLEV");
-    optional(transaction,"ChrgBr","SLEV");
-    Element amount = required(transaction,"Amt/InstdAmt");
+    optional(this.payment,"PmtTpInf/SvcLvl/Cd","SEPA");
+    optional(this.transaction,"PmtTpInf/SvcLvl/Cd","SEPA");
+    optional(this.payment,"ChrgBr","SLEV");
+    optional(this.transaction,"ChrgBr","SLEV");
+    Element amount = required(this.transaction,"Amt/InstdAmt");
     require("EUR".equals(amount.getAttribute("Ccy")) && decimal(amount.getTextContent()).signum() > 0 &&
         decimal(amount.getTextContent()).stripTrailingZeros().scale() <= 2,
         "Keine positive EUR-Zahlung");
-    Element execution = required(payment,"ReqdExctnDt");
+    Element execution = required(this.payment,"ReqdExctnDt");
     require(child(execution,"Dt") != null || !hasOtherChildren(execution),
         "Nicht unterstuetzte Ausfuehrungstermin-Variante");
-    for (Element parent : new Element[]{header,payment})
+    for (Element parent : new Element[]{this.header,this.payment})
     {
       String sum = text(parent,"CtrlSum");
       require(sum == null || decimal(sum).compareTo(decimal(amount.getTextContent())) == 0,
           "Abweichende Kontrollsumme");
     }
-    require(text(payment,"Dbtr/Nm") != null && text(payment,"DbtrAcct/Id/IBAN") != null,
+    require(text(this.payment,"Dbtr/Nm") != null && text(this.payment,"DbtrAcct/Id/IBAN") != null,
         "Auftraggeberdaten fehlen");
   }
 
+  /**
+   * Validiert das Dokument gegen das lokal vorhandene Schema.
+   * @throws Exception bei einem Validierungsfehler.
+   */
   private void validate() throws Exception
   {
     SchemaFactory factory = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI);
     factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING,true);
     factory.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD,"");
     factory.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA,"");
-    javax.xml.validation.Validator validator = factory.newSchema(schema).newValidator();
+    javax.xml.validation.Validator validator = factory.newSchema(this.schema).newValidator();
     validator.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD,"");
     validator.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA,"");
-    validator.validate(new DOMSource(document));
+    validator.validate(new DOMSource(this.document));
   }
 
+  /**
+   * Aendert die Empfaengerbank, sofern keine weiteren Identifikationsdaten verloren gehen.
+   * @param value der neue BIC oder null zum Entfernen.
+   */
   private void setBic(String value)
   {
-    Element agent = child(transaction,"CdtrAgt");
+    Element agent = child(this.transaction,"CdtrAgt");
     if (agent != null)
     {
       Element institution = required(agent,"FinInstnId");
@@ -352,44 +460,58 @@ final class SepaTerminPain
           "Empfaengerbank hat zusaetzliche Identifikationsdaten");
       if (value == null)
       {
-        transaction.removeChild(agent);
+        this.transaction.removeChild(agent);
         return;
       }
       set(institution,child(institution,"BIC") != null ? "BIC" :
-          child(institution,"BICFI") != null ? "BICFI" : bicElementName(),value);
+          child(institution,"BICFI") != null ? "BICFI" : this.bicElementName(),value);
       return;
     }
     if (value != null)
     {
-      agent = element(transaction,"CdtrAgt");
-      transaction.insertBefore(agent,required(transaction,"Cdtr"));
+      agent = element(this.transaction,"CdtrAgt");
+      this.transaction.insertBefore(agent,required(this.transaction,"Cdtr"));
       Element institution = element(agent,"FinInstnId");
       agent.appendChild(institution);
-      set(institution,bicElementName(),value);
+      set(institution,this.bicElementName(),value);
     }
   }
 
+  /**
+   * @return der zum Schema passende Elementname fuer den BIC.
+   */
   private String bicElementName()
   {
-    return namespace.endsWith(".001.09") || namespace.endsWith(".001.11") ? "BICFI" : "BIC";
+    return this.namespace.endsWith(".001.09") || this.namespace.endsWith(".001.11") ? "BICFI" : "BIC";
   }
 
+  /**
+   * Ersetzt oder entfernt den unstrukturierten Verwendungszweck.
+   * @param value der neue Verwendungszweck oder null zum Entfernen.
+   */
   private void setUsage(String value)
   {
-    Element remittance = child(transaction,"RmtInf");
+    Element remittance = child(this.transaction,"RmtInf");
     if (value == null)
     {
-      if (remittance != null) transaction.removeChild(remittance);
+      if (remittance != null)
+        this.transaction.removeChild(remittance);
       return;
     }
     if (remittance == null)
     {
-      remittance = element(transaction,"RmtInf");
-      insertBefore(transaction,remittance,"SplmtryData");
+      remittance = element(this.transaction,"RmtInf");
+      insertBefore(this.transaction,remittance,"SplmtryData");
     }
     set(remittance,"Ustrd",value);
   }
 
+  /**
+   * Fuegt ein Element vor dem ersten vorhandenen Folgeelement oder am Ende ein.
+   * @param parent das Elternelement.
+   * @param element das einzufuegende Element.
+   * @param following die moeglichen Folgeelemente in Suchreihenfolge.
+   */
   private static void insertBefore(Element parent, Element element, String... following)
   {
     for (String name : following)
@@ -404,6 +526,12 @@ final class SepaTerminPain
     parent.appendChild(element);
   }
 
+  /**
+   * Setzt den Text eines Kindelements und legt es bei Bedarf an.
+   * @param parent das Elternelement.
+   * @param name der Elementname.
+   * @param value der Textinhalt.
+   */
   private static void set(Element parent, String name, String value)
   {
     Element element = child(parent,name);
@@ -415,6 +543,12 @@ final class SepaTerminPain
     element.setTextContent(value);
   }
 
+  /**
+   * Erstellt ein Element im Namespace des Elternelements.
+   * @param parent das Elternelement.
+   * @param name der lokale Elementname.
+   * @return das neue Element.
+   */
   private static Element element(Element parent, String name)
   {
     String prefix = parent.getPrefix();
@@ -422,31 +556,53 @@ final class SepaTerminPain
         prefix == null || prefix.isEmpty() ? name : prefix + ":" + name);
   }
 
+  /**
+   * Liest den BIC einer Bankverbindung unabhaengig vom Elementnamen der PAIN-Version.
+   * @param parent das Elternelement.
+   * @param agent der Pfad zur Bankverbindung.
+   * @return der BIC oder null.
+   */
   private String bic(Element parent, String agent)
   {
     String bic = text(parent,agent + "/FinInstnId/BIC");
     return bic != null ? bic : text(parent,agent + "/FinInstnId/BICFI");
   }
 
+  /**
+   * Sucht ein eindeutiges Element im Namespace des jeweiligen Elternelements.
+   * @param parent das Ausgangselement.
+   * @param path der durch Schraegstriche getrennte Pfad.
+   * @return das Element oder null, falls es fehlt.
+   */
   private static Element child(Element parent, String path)
   {
-    if (parent == null) return null;
+    if (parent == null)
+      return null;
     for (String name : path.split("/"))
     {
       Element found = null;
       for (Node node = parent.getFirstChild(); node != null; node = node.getNextSibling())
+      {
         if (node instanceof Element && name.equals(node.getLocalName()) &&
             Objects.equals(parent.getNamespaceURI(),node.getNamespaceURI()))
         {
           require(found == null,"Mehrdeutiges XML-Feld: " + name);
           found = (Element)node;
         }
-      if (found == null) return null;
+      }
+      if (found == null)
+        return null;
       parent = found;
     }
     return parent;
   }
 
+  /**
+   * Sucht ein erforderliches Element.
+   * @param parent das Ausgangselement.
+   * @param path der Pfad zum Element.
+   * @return das gefundene Element.
+   */
   private static Element required(Element parent, String path)
   {
     Element value = child(parent,path);
@@ -454,60 +610,131 @@ final class SepaTerminPain
     return value;
   }
 
+  /**
+   * Liest den Text eines optionalen Elements.
+   * @param parent das Ausgangselement.
+   * @param path der Pfad zum Element.
+   * @return der Text oder null, falls das Element fehlt.
+   */
   private static String text(Element parent, String path)
   {
     Element value = child(parent,path);
     return value == null ? null : value.getTextContent();
   }
 
+  /**
+   * Verbindet die unstrukturierten Verwendungszweckzeilen fuer den Vergleich.
+   * @param parent das Verwendungszweckelement.
+   * @return der zusammengefasste Text oder null, falls das Element fehlt.
+   */
   private static String usage(Element parent)
   {
-    if (parent == null) return null;
+    if (parent == null)
+      return null;
     List<String> texts = new ArrayList<String>();
     for (Node node = parent.getFirstChild(); node != null; node = node.getNextSibling())
+    {
       if (node instanceof Element && "Ustrd".equals(node.getLocalName()) &&
           Objects.equals(parent.getNamespaceURI(),node.getNamespaceURI()))
         texts.add(node.getTextContent());
+    }
     return StringUtil.join(texts,System.getProperty("line.separator"));
   }
 
+  /**
+   * Zaehlt Kindelemente mit dem angegebenen lokalen Namen.
+   * @param parent das Elternelement.
+   * @param name der lokale Elementname.
+   * @return die Anzahl der Elemente.
+   */
   private static int count(Element parent, String name)
   {
     int count = 0;
     for (Node node = parent.getFirstChild(); node != null; node = node.getNextSibling())
-      if (node instanceof Element && name.equals(node.getLocalName())) count++;
+    {
+      if (node instanceof Element && name.equals(node.getLocalName()))
+        count++;
+    }
     return count;
   }
 
+  /**
+   * Prueft auf Kindelemente ausserhalb der erlaubten Namen.
+   * @param parent das Elternelement.
+   * @param allowed die erlaubten lokalen Namen.
+   * @return true, wenn ein anderes Kindelement vorhanden ist.
+   */
   private static boolean hasOtherChildren(Element parent, String... allowed)
   {
     java.util.List<String> names = java.util.Arrays.asList(allowed);
     for (Node node = parent.getFirstChild(); node != null; node = node.getNextSibling())
-      if (node instanceof Element && !names.contains(node.getLocalName())) return true;
+    {
+      if (node instanceof Element && !names.contains(node.getLocalName()))
+        return true;
+    }
     return false;
   }
 
+  /**
+   * Prueft den Wert eines optionalen Elements, sofern es vorhanden ist.
+   * @param parent das Ausgangselement.
+   * @param path der Pfad zum Element.
+   * @param expected der erlaubte Wert.
+   */
   private static void optional(Element parent, String path, String expected)
   {
     String value = text(parent,path);
     require(value == null || expected.equals(value),"Nicht unterstuetzte SEPA-Belegung: " + path);
   }
 
+  /**
+   * Formatiert einen Betrag fuer den Vergleich.
+   * @param value der Betrag.
+   * @return der formatierte Betrag oder null.
+   */
   private static String amount(Number value)
   {
     return value == null ? null : BigDecimal.valueOf(value.doubleValue()).stripTrailingZeros().toPlainString();
   }
 
-  private static BigDecimal decimal(String value) { return new BigDecimal(value.trim()); }
+  /**
+   * Liest einen Dezimalwert aus dem XML.
+   * @param value der Textwert.
+   * @return der Dezimalwert.
+   */
+  private static BigDecimal decimal(String value)
+  {
+    return new BigDecimal(value.trim());
+  }
 
+  /**
+   * Formatiert einen Termin fuer den Vergleich.
+   * @param value der Termin.
+   * @return das Datum oder null.
+   */
   private static String date(java.util.Date value)
   {
     return value == null ? null : new Date(value.getTime()).toString();
   }
 
-  private static String normalize(String value) { return value == null || value.isEmpty() ? null : value; }
+  /**
+   * Behandelt leere Werte wie fehlende Werte.
+   * @param value der zu normalisierende Wert.
+   * @return der Wert oder null.
+   */
+  private static String normalize(String value)
+  {
+    return value == null || value.isEmpty() ? null : value;
+  }
+
+  /**
+   * Bricht bei einer nicht erfuellten Voraussetzung ab.
+   * @param valid das Ergebnis der Pruefung.
+   * @param reason die Fehlermeldung.
+   */
   private static void require(boolean valid, String reason)
   {
-    if (!valid) throw new IllegalArgumentException(reason);
+    if (!valid)
+      throw new IllegalArgumentException(reason);
   }
 }

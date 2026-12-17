@@ -17,16 +17,28 @@ import de.willuhn.jameica.system.Application;
 import de.willuhn.util.ApplicationException;
 import de.willuhn.util.I18N;
 
+/**
+ * Action zum Löschen einer bankseitigen SEPA-Terminüberweisung.
+ */
 public class SepaTerminUeberweisungDelete implements Action
 {
   private static final I18N i18n = Application.getPluginLoader().getPlugin(HBCI.class).getResources().getI18N();
 
+  /**
+   * @see de.willuhn.jameica.gui.Action#handleAction(java.lang.Object)
+   */
   @Override
   public void handleAction(Object context) throws ApplicationException
   {
-    execute(context,null);
+    this.execute(context,null);
   }
 
+  /**
+   * Löscht den Auftrag nach Bestätigung bei der Bank.
+   * @param context der zu löschende Auftrag.
+   * @param beforeExecute wird unmittelbar vor der Ausführung aufgerufen oder ist null.
+   * @throws ApplicationException wenn der Auftrag nicht gelöscht werden kann.
+   */
   public void execute(Object context, Runnable beforeExecute) throws ApplicationException
   {
     if (!(context instanceof SepaTerminUeberweisung))

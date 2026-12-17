@@ -33,16 +33,27 @@ import de.willuhn.jameica.system.Application;
 import de.willuhn.util.ApplicationException;
 import de.willuhn.util.I18N;
 
+/**
+ * Zeigt die bankseitigen SEPA-Terminüberweisungen an.
+ */
 public class SepaTerminUeberweisungList extends AbstractView
 {
   private static final I18N i18n = Application.getPluginLoader().getPlugin(HBCI.class).getResources().getI18N();
   private final MessageConsumer consumer = new MessageConsumer()
   {
+    /**
+     * @see de.willuhn.jameica.messaging.MessageConsumer#getExpectedMessageTypes()
+     */
+    @Override
     public Class[] getExpectedMessageTypes()
     {
       return new Class[]{ObjectChangedMessage.class};
     }
 
+    /**
+     * @see de.willuhn.jameica.messaging.MessageConsumer#handleMessage(de.willuhn.jameica.messaging.Message)
+     */
+    @Override
     public void handleMessage(Message message) throws Exception
     {
       GenericObject object = ((ObjectMessage)message).getObject();
@@ -50,19 +61,26 @@ public class SepaTerminUeberweisungList extends AbstractView
         GUI.startView(SepaTerminUeberweisungList.this,null);
     }
 
+    /**
+     * @see de.willuhn.jameica.messaging.MessageConsumer#autoRegister()
+     */
+    @Override
     public boolean autoRegister()
     {
       return false;
     }
   };
 
+  /**
+   * @see de.willuhn.jameica.gui.AbstractView#bind()
+   */
   @Override
   public void bind() throws Exception
   {
     GUI.getView().setTitle(i18n.tr("Bankseitige SEPA-Terminüberweisungen"));
     ButtonArea buttons = new ButtonArea();
     buttons.addButton(i18n.tr("Terminüberweisungen abrufen..."),new KontoFetchSepaTerminUeberweisungen(),null,false,"mail-send-receive.png");
-    buttons.paint(getParent());
+    buttons.paint(this.getParent());
 
     TablePart table = new TablePart(Settings.getDBService().createList(SepaTerminUeberweisung.class),new SepaTerminUeberweisungOpen());
     table.addColumn(new KontoColumn());
@@ -83,6 +101,10 @@ public class SepaTerminUeberweisungList extends AbstractView
     menu.addItem(ContextMenuItem.SEPARATOR);
     menu.addItem(new CheckedSingleContextMenuItem(i18n.tr("Drucken..."),new Action()
     {
+      /**
+       * @see de.willuhn.jameica.gui.Action#handleAction(java.lang.Object)
+       */
+      @Override
       public void handleAction(Object context) throws ApplicationException
       {
         new Print().handleAction(new PrintSupportSepaTerminUeberweisung((SepaTerminUeberweisung) context));
@@ -91,10 +113,13 @@ public class SepaTerminUeberweisungList extends AbstractView
     table.setContextMenu(menu);
     table.setRememberOrder(true);
     table.setRememberColWidths(true);
-    table.paint(getParent());
+    table.paint(this.getParent());
     Application.getMessagingFactory().registerMessageConsumer(this.consumer);
   }
 
+  /**
+   * @see de.willuhn.jameica.gui.AbstractView#unbind()
+   */
   @Override
   public void unbind() throws ApplicationException
   {

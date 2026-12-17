@@ -41,28 +41,43 @@ import de.willuhn.util.ApplicationException;
 import de.willuhn.util.I18N;
 import de.willuhn.util.ProgressMonitor;
 
+/**
+ * Detailansicht einer bankseitigen SEPA-Terminüberweisung.
+ */
 public class SepaTerminUeberweisungDetail extends AbstractView
 {
   private static final I18N i18n = Application.getPluginLoader().getPlugin(HBCI.class).getResources().getI18N();
   private volatile boolean pending;
   private final MessageConsumer consumer = new MessageConsumer()
   {
+    /**
+     * @see de.willuhn.jameica.messaging.MessageConsumer#getExpectedMessageTypes()
+     */
+    @Override
     public Class[] getExpectedMessageTypes()
     {
       return new Class[]{ObjectChangedMessage.class};
     }
 
+    /**
+     * @see de.willuhn.jameica.messaging.MessageConsumer#handleMessage(de.willuhn.jameica.messaging.Message)
+     */
+    @Override
     public void handleMessage(Message message) throws Exception
     {
       Object object = ((ObjectMessage)message).getObject();
-      SepaTerminUeberweisung transfer = (SepaTerminUeberweisung)getCurrentObject();
-      if (pending && transfer != null && object instanceof Konto && ((Konto)object).getID().equals(transfer.getKonto().getID()))
+      SepaTerminUeberweisung transfer = (SepaTerminUeberweisung) SepaTerminUeberweisungDetail.this.getCurrentObject();
+      if (SepaTerminUeberweisungDetail.this.pending && transfer != null && object instanceof Konto && ((Konto) object).getID().equals(transfer.getKonto().getID()))
       {
-        pending = false;
+        SepaTerminUeberweisungDetail.this.pending = false;
         GUI.startView(SepaTerminUeberweisungList.class,null);
       }
     }
 
+    /**
+     * @see de.willuhn.jameica.messaging.MessageConsumer#autoRegister()
+     */
+    @Override
     public boolean autoRegister()
     {
       return false;
@@ -70,29 +85,44 @@ public class SepaTerminUeberweisungDetail extends AbstractView
   };
   private final MessageConsumer statusConsumer = new MessageConsumer()
   {
+    /**
+     * @see de.willuhn.jameica.messaging.MessageConsumer#getExpectedMessageTypes()
+     */
+    @Override
     public Class[] getExpectedMessageTypes()
     {
       return new Class[]{QueryMessage.class};
     }
 
+    /**
+     * @see de.willuhn.jameica.messaging.MessageConsumer#handleMessage(de.willuhn.jameica.messaging.Message)
+     */
+    @Override
     public void handleMessage(Message message)
     {
       Object status = ((QueryMessage)message).getData();
       if (Integer.valueOf(ProgressMonitor.STATUS_ERROR).equals(status) ||
           Integer.valueOf(ProgressMonitor.STATUS_CANCEL).equals(status))
-        pending = false;
+        SepaTerminUeberweisungDetail.this.pending = false;
     }
 
+    /**
+     * @see de.willuhn.jameica.messaging.MessageConsumer#autoRegister()
+     */
+    @Override
     public boolean autoRegister()
     {
       return false;
     }
   };
 
+  /**
+   * @see de.willuhn.jameica.gui.AbstractView#bind()
+   */
   @Override
   public void bind() throws Exception
   {
-    final SepaTerminUeberweisung selected = (SepaTerminUeberweisung)getCurrentObject();
+    final SepaTerminUeberweisung selected = (SepaTerminUeberweisung) this.getCurrentObject();
     // Vergleichsbasis beim Anzeigen festhalten, nicht erst beim Absenden laden:
     // ein paralleler lokaler Abruf darf alte Maskenwerte nicht zu vermeintlichen Aenderungen machen.
     final SepaTerminUeberweisung transfer = Settings.getDBService().createObject(SepaTerminUeberweisung.class,selected.getID());
@@ -121,7 +151,7 @@ public class SepaTerminUeberweisungDetail extends AbstractView
     amount.setEnabled(changeable);
     date.setEnabled(changeable);
 
-    Container form = new SimpleContainer(getParent());
+    Container form = new SimpleContainer(this.getParent());
     if (!editSupported || !deleteSupported)
       form.addText(i18n.tr("Nicht alle Funktionen werden laut den gespeicherten Bankdaten für dieses Konto unterstützt."),true);
     form.addLabelPair(i18n.tr("Konto"),new LabelInput(transfer.getKonto().getLongName()));
@@ -136,6 +166,10 @@ public class SepaTerminUeberweisungDetail extends AbstractView
     ButtonArea buttons = new ButtonArea();
     Button delete = new Button(i18n.tr("Bei der Bank löschen..."),new Action()
     {
+      /**
+       * @see de.willuhn.jameica.gui.Action#handleAction(java.lang.Object)
+       */
+      @Override
       public void handleAction(Object context) throws ApplicationException
       {
         try
@@ -151,7 +185,7 @@ public class SepaTerminUeberweisungDetail extends AbstractView
           transfer.setZweck((String)usage.getValue());
           transfer.setBetrag(value.doubleValue());
           transfer.setTermin((Date)date.getValue());
-          new SepaTerminUeberweisungDelete().execute(transfer,() -> pending = true);
+          new SepaTerminUeberweisungDelete().execute(transfer,() -> SepaTerminUeberweisungDetail.this.pending = true);
         }
         catch (RemoteException e)
         {
@@ -159,7 +193,7 @@ public class SepaTerminUeberweisungDetail extends AbstractView
         }
         catch (ApplicationException e)
         {
-          pending = false;
+          SepaTerminUeberweisungDetail.this.pending = false;
           throw e;
         }
       }
@@ -168,6 +202,9 @@ public class SepaTerminUeberweisungDetail extends AbstractView
     buttons.addButton(delete);
     Button edit = new Button(i18n.tr("Bei der Bank ändern..."),new Action()
     {
+      /**
+       * @see de.willuhn.jameica.gui.Action#handleAction(java.lang.Object)
+       */
       @Override
       public void handleAction(Object context) throws ApplicationException
       {
@@ -201,14 +238,14 @@ public class SepaTerminUeberweisungDetail extends AbstractView
           transfer.setBetrag(value.doubleValue());
           transfer.setTermin(executionDate);
           job.setContext(SynchronizeJob.CTX_ENTITY,transfer);
-          pending = true;
+          SepaTerminUeberweisungDetail.this.pending = true;
           try
           {
             backend.execute(Arrays.asList(job));
           }
           catch (ApplicationException e)
           {
-            pending = false;
+            SepaTerminUeberweisungDetail.this.pending = false;
             throw e;
           }
         }
@@ -220,11 +257,14 @@ public class SepaTerminUeberweisungDetail extends AbstractView
     },null,true,"emblem-important.png");
     edit.setEnabled(changeable);
     buttons.addButton(edit);
-    buttons.paint(getParent());
+    buttons.paint(this.getParent());
     Application.getMessagingFactory().registerMessageConsumer(this.consumer);
     Application.getMessagingFactory().getMessagingQueue(SynchronizeBackend.QUEUE_STATUS).registerMessageConsumer(this.statusConsumer);
   }
 
+  /**
+   * @see de.willuhn.jameica.gui.AbstractView#unbind()
+   */
   @Override
   public void unbind() throws ApplicationException
   {

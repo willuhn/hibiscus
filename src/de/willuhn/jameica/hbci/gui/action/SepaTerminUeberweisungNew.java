@@ -14,21 +14,30 @@ import de.willuhn.logging.Logger;
 import de.willuhn.util.ApplicationException;
 import de.willuhn.util.I18N;
 
-/** Erstellt einen neuen Terminauftrag, optional aus einer bankseitigen Vorlage. */
+/**
+ * Erstellt einen neuen Terminauftrag, optional aus einer bankseitigen Vorlage.
+ */
 public class SepaTerminUeberweisungNew implements Action
 {
   private static final I18N i18n = Application.getPluginLoader().getPlugin(HBCI.class).getResources().getI18N();
   private final boolean duplicate;
 
+  /**
+   * Erzeugt die Action für einen neuen Terminauftrag.
+   * @param duplicate true, wenn der übergebene Auftrag dupliziert werden soll.
+   */
   public SepaTerminUeberweisungNew(boolean duplicate)
   {
     this.duplicate = duplicate;
   }
 
+  /**
+   * @see de.willuhn.jameica.gui.Action#handleAction(java.lang.Object)
+   */
   @Override
   public void handleAction(Object context) throws ApplicationException
   {
-    if (duplicate && !(context instanceof SepaTerminUeberweisung))
+    if (this.duplicate && !(context instanceof SepaTerminUeberweisung))
       throw new ApplicationException(i18n.tr("Keine zu duplizierenden Daten angegeben"));
 
     AuslandsUeberweisung transfer;
@@ -36,7 +45,7 @@ public class SepaTerminUeberweisungNew implements Action
     {
       transfer = Settings.getDBService().createObject(AuslandsUeberweisung.class,null);
       AuslandsUeberweisungTyp.TERMIN.apply(transfer);
-      if (duplicate)
+      if (this.duplicate)
       {
         SepaTerminUeberweisung source = (SepaTerminUeberweisung) context;
         transfer.setKonto(source.getKonto());

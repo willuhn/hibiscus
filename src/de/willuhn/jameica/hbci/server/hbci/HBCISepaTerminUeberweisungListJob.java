@@ -28,11 +28,19 @@ import de.willuhn.jameica.hbci.server.SepaTerminUeberweisungImpl;
 import de.willuhn.jameica.system.Application;
 import de.willuhn.util.ApplicationException;
 
-/** Ruft alle bankseitigen SEPA-Einzel-Terminzahlungen eines Kontos ab. */
+/**
+ * Job fuer "SEPA-Termin-Ueberweisungen abrufen".
+ */
 public class HBCISepaTerminUeberweisungListJob extends AbstractHBCIJob
 {
   private final Konto konto;
 
+  /**
+   * ct.
+   * @param konto Konto, fuer das die Termin-Ueberweisungen abgerufen werden.
+   * @throws RemoteException
+   * @throws ApplicationException
+   */
   public HBCISepaTerminUeberweisungListJob(Konto konto) throws RemoteException, ApplicationException
   {
     if (konto == null || konto.isNewObject())
@@ -41,19 +49,51 @@ public class HBCISepaTerminUeberweisungListJob extends AbstractHBCIJob
     setJobParam("src",Converter.HibiscusKonto2HBCIKonto(konto));
   }
 
-  public String getIdentifier() { return "TermUebSEPAList"; }
-  public String getName() throws RemoteException { return i18n.tr("SEPA-Terminzahlungen abrufen: {0}",konto.getLongName()); }
-  protected HibiscusDBObject getContext() { return konto; }
+  /**
+   * @see de.willuhn.jameica.hbci.server.hbci.AbstractHBCIJob#getIdentifier()
+   */
+  @Override
+  public String getIdentifier()
+  {
+    return "TermUebSEPAList";
+  }
 
+  /**
+   * @see de.willuhn.jameica.hbci.server.hbci.AbstractHBCIJob#getName()
+   */
+  @Override
+  public String getName() throws RemoteException
+  {
+    return i18n.tr("SEPA-Terminzahlungen abrufen: {0}",this.konto.getLongName());
+  }
+
+  /**
+   * @see de.willuhn.jameica.hbci.server.hbci.AbstractHBCIJob#getContext()
+   */
+  @Override
+  protected HibiscusDBObject getContext()
+  {
+    return this.konto;
+  }
+
+  /**
+   * @see de.willuhn.jameica.hbci.server.hbci.AbstractHBCIJob#markExecuted()
+   */
+  @Override
   protected void markExecuted() throws RemoteException, ApplicationException
   {
-    List<String> prefixes = validatedPrefixes();
+    List<String> prefixes = this.validatedPrefixes();
     Entry[] entries = ((GVRTermUebList) getJobResult()).getEntries();
     Properties raw = getJobResult().getResultData();
 
-    reconcile(entries,raw,prefixes);
+    this.reconcile(entries,raw,prefixes);
   }
 
+  /**
+   * Prueft, ob die Bankantwort vollstaendig und eindeutig zuordenbar ist.
+   * @return die Antwort-Praefixe in der Reihenfolge der Auftraege.
+   * @throws ApplicationException
+   */
   protected final List<String> validatedPrefixes() throws ApplicationException
   {
     HBCIJobResult result = getJobResult();
@@ -80,11 +120,19 @@ public class HBCISepaTerminUeberweisungListJob extends AbstractHBCIJob
     return prefixes;
   }
 
+  /**
+   * Gleicht den vollstaendig geprueften Bankbestand mit den lokalen Auftraegen ab.
+   * @param entries die von HBCI4Java gelesenen Auftraege.
+   * @param raw die unveraenderten Antwortdaten.
+   * @param prefixes die zu den Auftraegen gehoerenden Antwort-Praefixe.
+   * @throws RemoteException
+   * @throws ApplicationException
+   */
   private void reconcile(Entry[] entries, Properties raw, List<String> prefixes) throws RemoteException, ApplicationException
   {
     Map<String,SepaTerminUeberweisung> existing = new HashMap<String,SepaTerminUeberweisung>();
     List<SepaTerminUeberweisung> stale = new ArrayList<SepaTerminUeberweisung>();
-    DBIterator iterator = konto.getSepaTerminUeberweisungen();
+    DBIterator iterator = this.konto.getSepaTerminUeberweisungen();
     while (iterator.hasNext())
     {
       SepaTerminUeberweisung local = (SepaTerminUeberweisung) iterator.next();
@@ -114,7 +162,7 @@ public class HBCISepaTerminUeberweisungListJob extends AbstractHBCIJob
         throw new ApplicationException(i18n.tr("Unvollstaendige oder mehrdeutige Bankantwort; kein Abgleich"));
 
       SepaTerminUeberweisungImpl local = (SepaTerminUeberweisungImpl) Settings.getDBService().createObject(SepaTerminUeberweisung.class,null);
-      local.setKonto(konto);
+      local.setKonto(this.konto);
       local.setOrderID(id);
       local.setBankRecord(true);
       local.setGegenkontoNummer(entry.other.iban);
@@ -127,7 +175,7 @@ public class HBCISepaTerminUeberweisungListJob extends AbstractHBCIJob
       local.setWeitereVerwendungszwecke(null);
       local.setChangable(entry.can_change);
       local.setDeletable(entry.can_delete);
-      SepaTerminPain.read(raw.getProperty(prefix + ".sepapain"), local, konto);
+      SepaTerminPain.read(raw.getProperty(prefix + ".sepapain"),local,this.konto);
       incoming.add(local);
     }
 
@@ -135,7 +183,7 @@ public class HBCISepaTerminUeberweisungListJob extends AbstractHBCIJob
     List<SepaTerminUeberweisung> changed = new ArrayList<SepaTerminUeberweisung>();
     List<SepaTerminUeberweisung> added = new ArrayList<SepaTerminUeberweisung>();
     List<ObjectDeletedMessage> deleted = new ArrayList<ObjectDeletedMessage>();
-    konto.transactionBegin();
+    this.konto.transactionBegin();
     try
     {
       for (SepaTerminUeberweisungImpl remote : incoming)
@@ -179,12 +227,18 @@ public class HBCISepaTerminUeberweisungListJob extends AbstractHBCIJob
         deleted.add(new ObjectDeletedMessage(item,item.getID()));
         item.delete();
       }
-      konto.transactionCommit();
+      this.konto.transactionCommit();
     }
     catch (RemoteException | ApplicationException | RuntimeException e)
     {
-      try { konto.transactionRollback(); }
-      catch (RemoteException rollback) { e.addSuppressed(rollback); }
+      try
+      {
+        this.konto.transactionRollback();
+      }
+      catch (RemoteException rollback)
+      {
+        e.addSuppressed(rollback);
+      }
       throw e;
     }
     for (ObjectDeletedMessage message : deleted)
@@ -193,20 +247,35 @@ public class HBCISepaTerminUeberweisungListJob extends AbstractHBCIJob
       Application.getMessagingFactory().sendMessage(new ObjectChangedMessage(item));
     for (SepaTerminUeberweisung item : added)
       Application.getMessagingFactory().sendMessage(new ImportMessage(item));
-    Application.getMessagingFactory().sendMessage(new ObjectChangedMessage(konto));
+    Application.getMessagingFactory().sendMessage(new ObjectChangedMessage(this.konto));
   }
 
+  /**
+   * Prueft, ob ein Pflichtwert fehlt.
+   * @param s der zu pruefende Wert.
+   * @return true, wenn der Wert leer ist.
+   */
   private static boolean blank(String s)
   {
     return s == null || s.trim().isEmpty();
   }
 
+  /**
+   * Verhindert einen Abgleich mit einer fehlerhaften oder unvollstaendigen Antwort.
+   * @param status der Antwortstatus.
+   * @throws ApplicationException
+   */
   private static void checkWarnings(HBCIStatus status) throws ApplicationException
   {
     if (!SepaTerminListSupport.isCompleteStatus(status))
       throw new ApplicationException(i18n.tr("Bankantwort fehlerhaft oder unvollstaendig; kein Abgleich"));
   }
 
+  /**
+   * Prueft, ob die Bank einen leeren Bestand ausdruecklich bestaetigt hat.
+   * @param status der Antwortstatus.
+   * @return true, wenn die Rueckmeldung einen leeren Bestand zulaesst.
+   */
   private static boolean isExplicitlyEmpty(HBCIStatus status)
   {
     for (HBCIRetVal v : status.getRetVals())
@@ -215,6 +284,11 @@ public class HBCISepaTerminUeberweisungListJob extends AbstractHBCIJob
     return false;
   }
 
+  /**
+   * Prueft, ob die Bank den Abruf erfolgreich bestaetigt hat.
+   * @param status der Antwortstatus.
+   * @return true, wenn eine Erfolgsrueckmeldung vorliegt.
+   */
   private static boolean hasSuccess(HBCIStatus status)
   {
     for (HBCIRetVal v : status.getSuccess())
@@ -223,5 +297,12 @@ public class HBCISepaTerminUeberweisungListJob extends AbstractHBCIJob
     return false;
   }
 
-  protected String markFailed(String error) { return i18n.tr("Abruf der SEPA-Terminzahlungen fehlgeschlagen: {0}",error); }
+  /**
+   * @see de.willuhn.jameica.hbci.server.hbci.AbstractHBCIJob#markFailed(java.lang.String)
+   */
+  @Override
+  protected String markFailed(String error)
+  {
+    return i18n.tr("Abruf der SEPA-Terminzahlungen fehlgeschlagen: {0}",error);
+  }
 }

@@ -57,8 +57,19 @@ public class BPDUtil
      */
     DauerEdit("DauerSEPAEdit","HKCDN"),
 
+    /**
+     * Query fuer die Suche nach den BPD-Parametern fuer den Abruf von Termin-Ueberweisungen.
+     */
     TerminList("TermUebSEPAList","HKCSB"),
+
+    /**
+     * Query fuer die Suche nach den BPD-Parametern fuer die Bearbeitung von Termin-Ueberweisungen.
+     */
     TerminEdit("TermUebSEPAEdit","HKCSA"),
+
+    /**
+     * Query fuer die Suche nach den BPD-Parametern fuer das Loeschen von Termin-Ueberweisungen.
+     */
     TerminDelete("TermUebSEPADel","HKCSL"),
     
     /**

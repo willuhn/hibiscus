@@ -158,6 +158,10 @@ public class SynchronizeOptions implements Serializable
     return !this.disabled && !this.offline && settings.getBoolean("sync.konto." + id + ".sepadauer",settings.getBoolean("sync.konto.default.sepadauer",false));
   }
 
+  /**
+   * Prueft, ob SEPA-Termin-Ueberweisungen abgerufen werden sollen.
+   * @return true, wenn sie abgerufen werden sollen.
+   */
   public boolean getSyncSepaTerminUeberweisungen()
   {
     return !this.disabled && !this.offline && settings.getBoolean("sync.konto." + id + ".sepa.termin",settings.getBoolean("sync.konto.default.sepa.termin",false));
@@ -260,6 +264,10 @@ public class SynchronizeOptions implements Serializable
     settings.setAttribute("sync.konto." + id + ".sepadauer",b);
   }
 
+  /**
+   * Legt fest, ob SEPA-Termin-Ueberweisungen abgerufen werden sollen.
+   * @param b true, wenn sie abgerufen werden sollen.
+   */
   public void setSyncSepaTerminUeberweisungen(boolean b)
   {
     settings.setAttribute("sync.konto." + id + ".sepa.termin",b);

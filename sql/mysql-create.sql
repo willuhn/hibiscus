@@ -361,21 +361,40 @@ CREATE TABLE sepadauerauftrag (
 ) ENGINE=InnoDB;
 
 CREATE TABLE sepaterminueberweisung (
-  id int AUTO_INCREMENT PRIMARY KEY,
-  konto_id integer NOT NULL,
-  empfaenger_konto varchar(40) NOT NULL,
-  empfaenger_name varchar(140) NOT NULL,
-  empfaenger_bic varchar(15),
-  betrag double precision NOT NULL,
-  zweck varchar(140), zweck2 varchar(140), zweck3 varchar(2000),
-  termin date NOT NULL, orderid varchar(100), endtoendid varchar(35),
-  pmtinfid varchar(35), purposecode varchar(10), sepaid varchar(35),
-  srcname varchar(140), srciban varchar(40), srcbic varchar(15),
-  canchange integer, candelete integer, complete integer, uncertain integer, bank_record integer DEFAULT 0,
-  bank_orderid varchar(100), bank_iban varchar(40), bank_bic varchar(15),
-  bank_name varchar(140), bank_betrag double precision, bank_zweck varchar(140),
-  bank_termin date, bank_endtoendid varchar(35), bank_pmtinfid varchar(35), bank_purposecode varchar(10),
-  FOREIGN KEY (konto_id) REFERENCES konto(id)
+       id int AUTO_INCREMENT PRIMARY KEY
+     , konto_id integer NOT NULL
+     , empfaenger_konto VARCHAR(40) NOT NULL
+     , empfaenger_name VARCHAR(140) NOT NULL
+     , empfaenger_bic VARCHAR(15)
+     , betrag DOUBLE PRECISION NOT NULL
+     , zweck VARCHAR(140)
+     , zweck2 VARCHAR(140)
+     , zweck3 VARCHAR(2000)
+     , termin DATE NOT NULL
+     , orderid VARCHAR(100)
+     , endtoendid VARCHAR(35)
+     , pmtinfid VARCHAR(35)
+     , purposecode VARCHAR(10)
+     , sepaid VARCHAR(35)
+     , srcname VARCHAR(140)
+     , srciban VARCHAR(40)
+     , srcbic VARCHAR(15)
+     , canchange integer
+     , candelete integer
+     , complete integer
+     , uncertain integer
+     , bank_record integer DEFAULT 0
+     , bank_orderid VARCHAR(100)
+     , bank_iban VARCHAR(40)
+     , bank_bic VARCHAR(15)
+     , bank_name VARCHAR(140)
+     , bank_betrag DOUBLE PRECISION
+     , bank_zweck VARCHAR(140)
+     , bank_termin DATE
+     , bank_endtoendid VARCHAR(35)
+     , bank_pmtinfid VARCHAR(35)
+     , bank_purposecode VARCHAR(10)
+     , FOREIGN KEY (konto_id) REFERENCES konto(id)
 ) ENGINE=InnoDB;
 CREATE INDEX idx_sepatermin_konto ON sepaterminueberweisung(konto_id);
 

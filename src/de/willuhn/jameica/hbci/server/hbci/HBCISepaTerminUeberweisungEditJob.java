@@ -14,27 +14,59 @@ import de.willuhn.jameica.system.Application;
 import de.willuhn.logging.Logger;
 import de.willuhn.util.ApplicationException;
 
-/** Aendert eine eindeutig identifizierte bankseitige Terminzahlung. */
+/**
+ * Job fuer "SEPA-Termin-Ueberweisung aendern".
+ */
 public class HBCISepaTerminUeberweisungEditJob extends AbstractHBCISepaTerminUeberweisungMutationJob
 {
   private boolean confirmed;
+
+  /**
+   * ct.
+   * @param auftrag der zu aendernde Auftrag.
+   * @throws RemoteException
+   * @throws ApplicationException
+   */
   public HBCISepaTerminUeberweisungEditJob(SepaTerminUeberweisung auftrag) throws RemoteException, ApplicationException
   {
     super(auftrag,false);
   }
 
-  public String getIdentifier() { return "TermUebSEPAEdit"; }
-  public String getName() throws RemoteException { return i18n.tr("SEPA-Terminzahlung aendern: {0}",auftrag.getGegenkontoName()); }
+  /**
+   * @see de.willuhn.jameica.hbci.server.hbci.AbstractHBCIJob#getIdentifier()
+   */
+  @Override
+  public String getIdentifier()
+  {
+    return "TermUebSEPAEdit";
+  }
 
+  /**
+   * @see de.willuhn.jameica.hbci.server.hbci.AbstractHBCIJob#getName()
+   */
+  @Override
+  public String getName() throws RemoteException
+  {
+    return i18n.tr("SEPA-Terminzahlung aendern: {0}",this.auftrag.getGegenkontoName());
+  }
+
+  /**
+   * @see de.willuhn.jameica.hbci.server.hbci.AbstractHBCIJob#setJob(org.kapott.hbci.GV.HBCIJob)
+   */
+  @Override
   public void setJob(HBCIJob job) throws RemoteException, ApplicationException
   {
-    new PreTimeRestriction(executionDate,job.getJobRestrictions()).test();
+    new PreTimeRestriction(this.executionDate,job.getJobRestrictions()).test();
     super.setJob(job);
   }
 
+  /**
+   * @see de.willuhn.jameica.hbci.server.hbci.AbstractHBCIJob#markExecuted()
+   */
+  @Override
   protected void markExecuted() throws RemoteException, ApplicationException
   {
-    requireConfirmation();
+    this.requireConfirmation();
     String newID = null;
     String oldID = null;
     if (getJobResult() instanceof GVRTermUebEdit)
@@ -44,20 +76,31 @@ public class HBCISepaTerminUeberweisungEditJob extends AbstractHBCISepaTerminUeb
       oldID = result.getOrderIdOld();
     }
     boolean uncertain = newID == null || newID.trim().isEmpty() ||
-        (oldID != null && !oldID.trim().isEmpty() && !orderID.equals(oldID));
-    auftrag.markBankEditConfirmed(uncertain ? null : newID.trim(),uncertain);
-    auftrag.store();
-    confirmed = true;
-    Application.getMessagingFactory().sendMessage(new ObjectChangedMessage(auftrag));
-    Application.getMessagingFactory().sendMessage(new ObjectChangedMessage(konto));
+        (oldID != null && !oldID.trim().isEmpty() && !this.orderID.equals(oldID));
+    this.auftrag.markBankEditConfirmed(uncertain ? null : newID.trim(),uncertain);
+    this.auftrag.store();
+    this.confirmed = true;
+    Application.getMessagingFactory().sendMessage(new ObjectChangedMessage(this.auftrag));
+    Application.getMessagingFactory().sendMessage(new ObjectChangedMessage(this.konto));
     if (uncertain)
       Logger.warn("Aenderung bestaetigt, aber Bank-Order-ID ungeklaert; Bestand wird erneut abgerufen");
   }
 
+  /**
+   * @see de.willuhn.jameica.hbci.server.hbci.AbstractHBCIJob#getFollowerJobs()
+   */
+  @Override
   public List<AbstractHBCIJob> getFollowerJobs() throws RemoteException, ApplicationException
   {
-    return confirmed ? Collections.<AbstractHBCIJob>singletonList(new HBCISepaTerminUeberweisungListJob(konto)) : null;
+    return this.confirmed ? Collections.<AbstractHBCIJob>singletonList(new HBCISepaTerminUeberweisungListJob(this.konto)) : null;
   }
 
-  protected String markFailed(String error) { return i18n.tr("Aenderung der SEPA-Terminzahlung fehlgeschlagen: {0}",error); }
+  /**
+   * @see de.willuhn.jameica.hbci.server.hbci.AbstractHBCIJob#markFailed(java.lang.String)
+   */
+  @Override
+  protected String markFailed(String error)
+  {
+    return i18n.tr("Aenderung der SEPA-Terminzahlung fehlgeschlagen: {0}",error);
+  }
 }

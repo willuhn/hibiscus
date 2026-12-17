@@ -18,10 +18,16 @@ import de.willuhn.jameica.system.OperationCanceledException;
 import de.willuhn.util.ApplicationException;
 import de.willuhn.util.I18N;
 
+/**
+ * Action zum Abrufen der SEPA-Terminüberweisungen eines Kontos.
+ */
 public class KontoFetchSepaTerminUeberweisungen implements Action
 {
   private static final I18N i18n = Application.getPluginLoader().getPlugin(HBCI.class).getResources().getI18N();
 
+  /**
+   * @see de.willuhn.jameica.gui.Action#handleAction(java.lang.Object)
+   */
   @Override
   public void handleAction(Object context) throws ApplicationException
   {
@@ -49,6 +55,7 @@ public class KontoFetchSepaTerminUeberweisungen implements Action
 
     if (!(context instanceof Konto))
       throw new ApplicationException(i18n.tr("Kein Konto ausgewählt"));
+
     Konto konto = (Konto)context;
     BeanService service = Application.getBootLoader().getBootable(BeanService.class);
     SynchronizeEngine engine = service.get(SynchronizeEngine.class);

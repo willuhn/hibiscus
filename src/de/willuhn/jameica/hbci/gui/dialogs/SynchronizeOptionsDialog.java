@@ -268,6 +268,8 @@ public class SynchronizeOptionsDialog extends AbstractDialog
       if (engine.supports(SynchronizeJobSepaUeberweisung.class,this.konto)) group.addInput(i4);
       if (engine.supports(SynchronizeJobSepaLastschrift.class,this.konto)) group.addInput(i5);
       if (engine.supports(SynchronizeJobSepaDauerauftragList.class,this.konto)) group.addInput(i6);
+
+      // Bei expliziter Backend-Zuordnung prueft die Engine die Bankunterstuetzung nicht selbst.
       SynchronizeBackend terminBackend = engine.getBackend(this.konto);
       boolean terminSupported = terminBackend != null
           ? terminBackend.supports(SynchronizeJobSepaTerminUeberweisungList.class,this.konto)
