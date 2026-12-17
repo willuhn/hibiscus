@@ -1,0 +1,33 @@
+<form>
+  <p><span color="header" font="header">SEPA-Terminüberweisung bearbeiten</span></p>
+  <p>
+    Änderungen und Löschungen werden an die Bank gesendet.
+    Ob dies möglich ist, hängt von der Bank und dem Auftrag ab.
+    Eine lokale Änderung allein ändert den Bankauftrag nicht.
+    Ob das Zahlungsdokument sicher verarbeitet werden kann, wird anhand
+    der frisch abgerufenen Bankantwort geprüft, nicht durch eine dauerhaft
+    gespeicherte XML-Sperre.
+  </p>
+  <p>
+    Vor dem Senden wird der aktuelle Bankbestand erneut abgerufen, wie es
+    die FinTS-Spezifikation der Deutschen Kreditwirtschaft vorschreibt.
+    Nur die von Ihnen geänderten Felder werden im aktuellen Zahlungsdokument
+    angepasst. Weitere Angaben der Bank bleiben erhalten.
+  </p>
+  <p>
+    Vor einer Änderung werden Empfängername, IBAN, BIC, Verwendungszweck,
+    Betrag und Ausführungstermin mit dem beim Öffnen angezeigten Bankstand
+    verglichen. Weicht eines dieser Felder ab, wird die Änderung abgebrochen,
+    auch wenn Sie selbst ein anderes Feld bearbeiten wollten. Das gilt auch,
+    wenn die Bank bereits den von Ihnen gewünschten neuen Wert meldet.
+    Beim Löschen müssen diese sechs Felder mit dem aktuell angezeigten
+    Auftrag übereinstimmen, einschließlich noch ungesendeter Maskeneingaben.
+    Nicht angezeigte XML-Zusatzdaten sind kein Konfliktgrund und bleiben erhalten.
+    Laden Sie bei einem Konflikt den Bestand erneut und prüfen Sie den Auftrag.
+  </p>
+  <p>
+    Strukturierte Verwendungszwecke und zusätzliche Empfängerinformationen
+    bleiben erhalten. Änderungen, die solche nicht editierbaren Angaben
+    entwerten würden, werden mit einem Hinweis abgelehnt.
+  </p>
+</form>

@@ -1,0 +1,28 @@
+<form>
+  <p><span color="header" font="header">Bankseitige SEPA-Terminüberweisungen</span></p>
+  <p>
+    Hier sehen Sie den zuletzt erfolgreich abgerufenen Bestand an bankseitigen
+    SEPA-Terminüberweisungen. Mit <b>Terminüberweisungen abrufen</b>
+    aktualisieren Sie die Liste für ein Konto.
+    Nach der Kontoauswahl wird geprüft, ob die gespeicherten Bank- und
+    Benutzerparameter den Abruf unterstützen. Synchronisieren Sie gegebenenfalls
+    zuerst den Bankzugang, um diese Parameter zu aktualisieren.
+  </p>
+  <p>
+    Aufträge, die beim erneuten Abruf nicht mehr von der Bank geliefert werden,
+    verschwinden aus der Liste. Der Grund dafür wird nicht ermittelt.
+    Der Abruf kann auch in den Synchronisierungsoptionen des Kontos aktiviert werden.
+  </p>
+  <p>
+    Mit <b>Neue Terminüberweisung...</b> im Kontextmenü öffnen Sie die
+    SEPA-Überweisungsmaske mit vorausgewähltem Terminauftrag.
+    <b>Duplizieren...</b> übernimmt die Zahlungsdaten des markierten Auftrags
+    einschließlich Ausführungstermin und SEPA-Referenzen in einen neuen Auftrag.
+    Der bestehende Bankauftrag bleibt unverändert. Der neue Auftrag wird erst
+    durch eine spätere Ausführung an die Bank gesendet.
+  </p>
+  <p>
+    Mit <b>Drucken...</b> im Kontextmenü drucken Sie die Details des markierten
+    Terminauftrags über den Druckdialog aus.
+  </p>
+</form>

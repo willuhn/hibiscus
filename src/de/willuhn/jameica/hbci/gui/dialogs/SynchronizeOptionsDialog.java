@@ -48,6 +48,7 @@ import de.willuhn.jameica.hbci.synchronize.SynchronizeEngine;
 import de.willuhn.jameica.hbci.synchronize.jobs.SynchronizeJobKontoauszug;
 import de.willuhn.jameica.hbci.synchronize.jobs.SynchronizeJobKontoauszugPdf;
 import de.willuhn.jameica.hbci.synchronize.jobs.SynchronizeJobSepaDauerauftragList;
+import de.willuhn.jameica.hbci.synchronize.jobs.SynchronizeJobSepaTerminUeberweisungList;
 import de.willuhn.jameica.hbci.synchronize.jobs.SynchronizeJobSepaLastschrift;
 import de.willuhn.jameica.hbci.synchronize.jobs.SynchronizeJobSepaUeberweisung;
 import de.willuhn.jameica.messaging.StatusBarMessage;
@@ -77,6 +78,7 @@ public class SynchronizeOptionsDialog extends AbstractDialog
   private CheckboxInput syncAueb        = null;
   private CheckboxInput syncSepaLast    = null;
   private CheckboxInput syncSepaDauer   = null;
+  private CheckboxInput syncSepaTermin  = null;
   private CheckboxInput syncMessages    = null;
   private CheckboxInput useCamt         = null;
   private LabelInput error              = null;
@@ -203,6 +205,7 @@ public class SynchronizeOptionsDialog extends AbstractDialog
           options.setSyncKontoauszuegePdf(((Boolean)getSyncKontoauszug().getValue()).booleanValue());
           options.setSyncMessages(((Boolean)getSyncMessages().getValue()).booleanValue());
           options.setSyncSepaDauerauftraege(((Boolean)getSyncSepaDauer().getValue()).booleanValue());
+          options.setSyncSepaTerminUeberweisungen(((Boolean)getSyncSepaTermin().getValue()).booleanValue());
           options.setSyncAuslandsUeberweisungen(((Boolean)getSyncAueb().getValue()).booleanValue());
           options.setSyncSepaLastschriften(((Boolean)getSyncSepaLast().getValue()).booleanValue());
         }
@@ -235,6 +238,7 @@ public class SynchronizeOptionsDialog extends AbstractDialog
     Input i6  = this.getSyncSepaDauer();
     Input i7  = this.getSyncMessages();
     Input i8  = this.getSyncKontoauszug();
+    Input i9  = this.getSyncSepaTermin();
 
     Input camt = null;
 
@@ -264,6 +268,14 @@ public class SynchronizeOptionsDialog extends AbstractDialog
       if (engine.supports(SynchronizeJobSepaUeberweisung.class,this.konto)) group.addInput(i4);
       if (engine.supports(SynchronizeJobSepaLastschrift.class,this.konto)) group.addInput(i5);
       if (engine.supports(SynchronizeJobSepaDauerauftragList.class,this.konto)) group.addInput(i6);
+      SynchronizeBackend terminBackend = engine.getBackend(this.konto);
+      boolean terminSupported = terminBackend != null
+          ? terminBackend.supports(SynchronizeJobSepaTerminUeberweisungList.class,this.konto)
+          : engine.supports(SynchronizeJobSepaTerminUeberweisungList.class,this.konto);
+      i9.setEnabled(terminSupported);
+      group.addInput(i9);
+      if (!terminSupported)
+        group.addText(i18n.tr("Der Abruf von Terminüberweisungen ist laut gespeicherten Bankdaten für dieses Konto nicht verfügbar. Gegebenenfalls den Bankzugang synchronisieren."),true);
       
       // Abrufen der Nachrichten lassen wir immer zu.
       group.addInput(i7);
@@ -400,6 +412,20 @@ public class SynchronizeOptionsDialog extends AbstractDialog
   }
 
   /**
+   * Liefert eine Checkbox fuer den Abruf bankseitiger SEPA-Termin-Ueberweisungen.
+   * @return Checkbox.
+   */
+  private CheckboxInput getSyncSepaTermin()
+  {
+    if (this.syncSepaTermin == null)
+    {
+      this.syncSepaTermin = new CheckboxInput(options.getSyncSepaTerminUeberweisungen());
+      this.syncSepaTermin.setName(i18n.tr("SEPA-Terminüberweisungen abrufen"));
+    }
+    return this.syncSepaTermin;
+  }
+
+  /**
    * Liefert eine Checkbox fuer die Aktivierung der Synchronisierung der SEPA-Ueberweisungen.
    * @return Checkbox.
    */
@@ -445,6 +471,7 @@ public class SynchronizeOptionsDialog extends AbstractDialog
     final Input i4 = getSyncSepaLast();
     final Input i5 = getSyncSepaDauer();
     final Input i6 = getSyncKontoauszug();
+    final Input i7 = getSyncSepaTermin();
     
     // Wir haengen hier noch einen Listener dran, der bewirkt, dass die Option nur dann auswaehlbar ist,
     // wenn wenigstens ein HBCI-Geschaeftsvorfall durchgefuehrt wird
@@ -459,6 +486,7 @@ public class SynchronizeOptionsDialog extends AbstractDialog
         b |= ((Boolean) i4.getValue()).booleanValue();
         b |= ((Boolean) i5.getValue()).booleanValue();
         b |= ((Boolean) i6.getValue()).booleanValue();
+        b |= ((Boolean) i7.getValue()).booleanValue();
         syncMessages.setEnabled(b);
       }
     };
@@ -469,6 +497,7 @@ public class SynchronizeOptionsDialog extends AbstractDialog
     i4.addListener(l);
     i5.addListener(l);
     i6.addListener(l);
+    i7.addListener(l);
     
     // einmal initial ausloesen
     l.handleEvent(null);

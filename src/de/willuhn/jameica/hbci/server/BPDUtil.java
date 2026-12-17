@@ -56,6 +56,10 @@ public class BPDUtil
      * Query fuer die Suche nach den BPD-Parametern fuer die Bearbeitung von Dauerauftraegen.
      */
     DauerEdit("DauerSEPAEdit","HKCDN"),
+
+    TerminList("TermUebSEPAList","HKCSB"),
+    TerminEdit("TermUebSEPAEdit","HKCSA"),
+    TerminDelete("TermUebSEPADel","HKCSL"),
     
     /**
      * Query fuer die Suche nach den BPD-Parametern fuer den Abruf der Kontoauszuege.

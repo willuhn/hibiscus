@@ -615,6 +615,10 @@ public class AuslandsUeberweisungControl extends AbstractControl
         
         if (!save)
           return;
+
+        // Einen explizit vorbelegten Terminauftrag beim Oeffnen nicht durch die Kontovorgabe ersetzen.
+        if (event == null && t.isTerminUeberweisung())
+          return;
         
         final AuslandsUeberweisungTyp ct = (AuslandsUeberweisungTyp) getTyp().getValue();
         final AuslandsUeberweisungTyp nt = AuslandsUeberweisungTyp.byName(MetaKey.UEBERWEISUNG_TYP.get(k));

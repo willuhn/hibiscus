@@ -238,6 +238,25 @@ CREATE TABLE sepadauerauftrag (
   purposecode varchar(10) NULL
 );
 
+CREATE TABLE sepaterminueberweisung (
+  id serial PRIMARY KEY,
+  konto_id integer NOT NULL,
+  empfaenger_konto varchar(40) NOT NULL,
+  empfaenger_name varchar(140) NOT NULL,
+  empfaenger_bic varchar(15),
+  betrag double precision NOT NULL,
+  zweck varchar(140), zweck2 varchar(140), zweck3 varchar(2000),
+  termin date NOT NULL, orderid varchar(100), endtoendid varchar(35),
+  pmtinfid varchar(35), purposecode varchar(10), sepaid varchar(35),
+  srcname varchar(140), srciban varchar(40), srcbic varchar(15),
+  canchange integer, candelete integer, complete integer, uncertain integer, bank_record integer DEFAULT 0,
+  bank_orderid varchar(100), bank_iban varchar(40), bank_bic varchar(15),
+  bank_name varchar(140), bank_betrag double precision, bank_zweck varchar(140),
+  bank_termin date, bank_endtoendid varchar(35), bank_pmtinfid varchar(35), bank_purposecode varchar(10),
+  FOREIGN KEY (konto_id) REFERENCES konto(id)
+);
+CREATE INDEX idx_sepatermin_konto ON sepaterminueberweisung(konto_id);
+
 CREATE TABLE turnus (
   id serial primary key,
   zeiteinheit integer NOT NULL,
@@ -401,4 +420,4 @@ CREATE INDEX idx_umsatz_datum ON umsatz(datum);
 CREATE INDEX idx_umsatz_valuta ON umsatz(valuta);
 CREATE INDEX idx_umsatz_flags ON umsatz(flags);
   
-INSERT INTO version (name,version) values ('db',71);
+INSERT INTO version (name,version) values ('db',73);
