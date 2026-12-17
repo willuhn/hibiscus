@@ -3,15 +3,20 @@ package de.willuhn.jameica.hbci.server;
 import java.rmi.RemoteException;
 import java.util.Date;
 
+import de.willuhn.jameica.hbci.HBCI;
 import de.willuhn.jameica.hbci.rmi.SepaTerminUeberweisung;
 import de.willuhn.jameica.hbci.util.StringUtils;
+import de.willuhn.jameica.system.Application;
 import de.willuhn.util.ApplicationException;
+import de.willuhn.util.I18N;
 
 /**
  * Implementierung einer bankseitigen SEPA-Termin-Ueberweisung.
  */
 public class SepaTerminUeberweisungImpl extends AbstractHibiscusTransferImpl implements SepaTerminUeberweisung
 {
+  private static final I18N i18n = Application.getPluginLoader().getPlugin(HBCI.class).getResources().getI18N();
+
   /**
    * ct.
    * @throws RemoteException
@@ -221,7 +226,7 @@ public class SepaTerminUeberweisungImpl extends AbstractHibiscusTransferImpl imp
       if (getKonto() == null || getKonto().isNewObject() || getTermin() == null ||
           StringUtils.isBlank(getGegenkontoNummer()) || StringUtils.isBlank(getGegenkontoName()) ||
           !Double.isFinite(getBetrag()) || getBetrag() <= 0)
-        throw new ApplicationException("Unvollstaendige SEPA-Terminzahlung");
+        throw new ApplicationException(i18n.tr("Unvollstaendige SEPA-Terminzahlung"));
     }
     catch (RemoteException e)
     {

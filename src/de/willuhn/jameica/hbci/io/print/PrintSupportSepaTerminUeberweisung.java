@@ -51,7 +51,7 @@ public class PrintSupportSepaTerminUeberweisung extends AbstractPrintSupport
       // Konto
       table.add(new TextPrint(i18n.tr("Konto"),fontNormal));
       table.add(new TextPrint(notNull(k != null ? k.getLongName() : null),fontNormal));
-      table.add(new TextPrint("IBAN",fontNormal));
+      table.add(new TextPrint(i18n.tr("IBAN"),fontNormal));
       table.add(new TextPrint(notNull(k != null ? HBCIProperties.formatIban(k.getIban()) : null),fontNormal));
 
       // Leerzeile

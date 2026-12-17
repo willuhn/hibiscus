@@ -157,8 +157,8 @@ public class SepaTerminUeberweisungDetail extends AbstractView
     form.addLabelPair(i18n.tr("Konto"),new LabelInput(transfer.getKonto().getLongName()));
     form.addLabelPair(i18n.tr("Auftragsnummer"),new LabelInput(transfer.getOrderID()));
     form.addLabelPair(i18n.tr("Empfänger"),name);
-    form.addLabelPair("IBAN",iban);
-    form.addLabelPair("BIC",bic);
+    form.addLabelPair(i18n.tr("IBAN"),iban);
+    form.addLabelPair(i18n.tr("BIC"),bic);
     form.addLabelPair(i18n.tr("Verwendungszweck"),usage);
     form.addLabelPair(i18n.tr("Betrag"),amount);
     form.addLabelPair(i18n.tr("Ausführungstermin"),date);

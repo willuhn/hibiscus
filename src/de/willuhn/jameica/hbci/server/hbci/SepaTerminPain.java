@@ -34,10 +34,13 @@ import org.w3c.dom.Node;
 import org.xml.sax.SAXParseException;
 import org.xml.sax.helpers.DefaultHandler;
 
+import de.willuhn.jameica.hbci.HBCI;
 import de.willuhn.jameica.hbci.rmi.Konto;
 import de.willuhn.jameica.hbci.rmi.SepaTerminUeberweisung;
 import de.willuhn.jameica.hbci.server.SepaTerminUeberweisungImpl;
+import de.willuhn.jameica.system.Application;
 import de.willuhn.logging.Logger;
+import de.willuhn.util.I18N;
 
 /**
  * Bearbeitet nur explizit geaenderte Felder im Bankdokument. Anders als beim
@@ -46,6 +49,8 @@ import de.willuhn.logging.Logger;
  */
 final class SepaTerminPain
 {
+  private static final I18N i18n = Application.getPluginLoader().getPlugin(HBCI.class).getResources().getI18N();
+
   private final Document document;
   private final String namespace;
   private final Element header;
@@ -63,10 +68,10 @@ final class SepaTerminPain
     this.document = document;
     this.namespace = document.getDocumentElement().getNamespaceURI();
     require(this.namespace != null && this.namespace.startsWith("urn:iso:std:iso:20022:tech:xsd:pain.001."),
-        "Unbekanntes PAIN-Schema");
+        i18n.tr("Unbekanntes PAIN-Schema"));
     SepaVersion version = SepaVersion.byURN(this.namespace);
     this.schema = SepaTerminPain.class.getResource("/" + version.getFile());
-    require(this.schema != null,"PAIN-Schema ist lokal nicht vorhanden");
+    require(this.schema != null,i18n.tr("PAIN-Schema ist lokal nicht vorhanden"));
     this.validate();
     Element initiation = required(document.getDocumentElement(),"CstmrCdtTrfInitn");
     this.header = required(initiation,"GrpHdr");
@@ -83,7 +88,7 @@ final class SepaTerminPain
    */
   static SepaTerminPain parse(String xml) throws Exception
   {
-    require(xml != null,"PAIN-Dokument fehlt");
+    require(xml != null,i18n.tr("PAIN-Dokument fehlt"));
     DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
     factory.setNamespaceAware(true);
     factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING,true);
@@ -223,7 +228,7 @@ final class SepaTerminPain
     for (String key : expected.keySet())
     {
       require(Objects.equals(normalize(current.get(key)),normalize(expected.get(key))),
-          "Bankauftrag wurde zwischenzeitlich geaendert (" + key + "); bitte Bestand neu laden");
+          i18n.tr("Bankauftrag wurde zwischenzeitlich geaendert ({0}); bitte Bestand neu laden",fieldName(key)));
     }
   }
 
@@ -239,7 +244,7 @@ final class SepaTerminPain
       String[] change = entry.getValue();
       String bank = normalize(current.get(entry.getKey()));
       require(Objects.equals(bank,change[0]),
-          "Bankauftrag wurde zwischenzeitlich geaendert (" + entry.getKey() + "); bitte Bestand neu laden");
+          i18n.tr("Bankauftrag wurde zwischenzeitlich geaendert ({0}); bitte Bestand neu laden",fieldName(entry.getKey())));
     }
     // Abhaengige, nicht editierbare Informationen nicht stillschweigend
     // entwerten: eine neue IBAN mit der alten Glaeubigeridentitaet waere falsch.
@@ -248,18 +253,18 @@ final class SepaTerminPain
       Element creditor = required(this.transaction,"Cdtr");
       require(!hasOtherChildren(creditor,"Nm") && child(this.transaction,"UltmtCdtr") == null &&
           child(this.transaction,"RltdRmtInf") == null && child(this.transaction,"RmtInf/Strd") == null,
-          "Empfaenger hat zusaetzliche Identitaets- oder Referenzdaten; Aenderung hier nicht sicher moeglich");
+          i18n.tr("Empfaenger hat zusaetzliche Identitaets- oder Referenzdaten; Aenderung hier nicht sicher moeglich"));
     }
     if (changes.containsKey("usage"))
     {
       Element remittance = child(this.transaction,"RmtInf");
       require(remittance == null || (!hasOtherChildren(remittance,"Ustrd") && count(remittance,"Ustrd") <= 1),
-          "Strukturierter oder mehrteiliger Verwendungszweck kann hier nicht ersetzt werden");
+          i18n.tr("Strukturierter oder mehrteiliger Verwendungszweck kann hier nicht ersetzt werden"));
     }
     if (changes.containsKey("amount"))
       require(child(this.transaction,"RmtInf/Strd") == null && child(this.transaction,"Tax") == null &&
           child(this.transaction,"RgltryRptg") == null,
-          "Betrag hat zusaetzliche Belegdaten; Aenderung hier nicht sicher moeglich");
+          i18n.tr("Betrag hat zusaetzliche Belegdaten; Aenderung hier nicht sicher moeglich"));
 
     for (Map.Entry<String,String[]> entry : changes.entrySet())
     {
@@ -324,7 +329,7 @@ final class SepaTerminPain
    */
   void checkAccount(String iban)
   {
-    require(Objects.equals(iban,text(this.payment,"DbtrAcct/Id/IBAN")),"Abweichendes Auftraggeberkonto");
+    require(Objects.equals(iban,text(this.payment,"DbtrAcct/Id/IBAN")),i18n.tr("Abweichendes Auftraggeberkonto"));
   }
 
   /**
@@ -405,9 +410,9 @@ final class SepaTerminPain
   private void checkPayment()
   {
     require("TRF".equals(text(this.payment,"PmtMtd")) && decimal(text(this.header,"NbOfTxs")).compareTo(BigDecimal.ONE) == 0,
-        "Keine einzelne SEPA-Ueberweisung");
+        i18n.tr("Keine einzelne SEPA-Ueberweisung"));
     String count = text(this.payment,"NbOfTxs");
-    require(count == null || decimal(count).compareTo(BigDecimal.ONE) == 0,"Abweichende Anzahl Zahlungen");
+    require(count == null || decimal(count).compareTo(BigDecimal.ONE) == 0,i18n.tr("Abweichende Anzahl Zahlungen"));
     optional(this.payment,"PmtTpInf/SvcLvl/Cd","SEPA");
     optional(this.transaction,"PmtTpInf/SvcLvl/Cd","SEPA");
     optional(this.payment,"ChrgBr","SLEV");
@@ -415,18 +420,18 @@ final class SepaTerminPain
     Element amount = required(this.transaction,"Amt/InstdAmt");
     require("EUR".equals(amount.getAttribute("Ccy")) && decimal(amount.getTextContent()).signum() > 0 &&
         decimal(amount.getTextContent()).stripTrailingZeros().scale() <= 2,
-        "Keine positive EUR-Zahlung");
+        i18n.tr("Keine positive EUR-Zahlung"));
     Element execution = required(this.payment,"ReqdExctnDt");
     require(child(execution,"Dt") != null || !hasOtherChildren(execution),
-        "Nicht unterstuetzte Ausfuehrungstermin-Variante");
+        i18n.tr("Nicht unterstuetzte Ausfuehrungstermin-Variante"));
     for (Element parent : new Element[]{this.header,this.payment})
     {
       String sum = text(parent,"CtrlSum");
       require(sum == null || decimal(sum).compareTo(decimal(amount.getTextContent())) == 0,
-          "Abweichende Kontrollsumme");
+          i18n.tr("Abweichende Kontrollsumme"));
     }
     require(text(this.payment,"Dbtr/Nm") != null && text(this.payment,"DbtrAcct/Id/IBAN") != null,
-        "Auftraggeberdaten fehlen");
+        i18n.tr("Auftraggeberdaten fehlen"));
   }
 
   /**
@@ -457,7 +462,7 @@ final class SepaTerminPain
       Element institution = required(agent,"FinInstnId");
       require(!hasOtherChildren(agent,"FinInstnId") &&
           !hasOtherChildren(institution,"BIC","BICFI"),
-          "Empfaengerbank hat zusaetzliche Identifikationsdaten");
+          i18n.tr("Empfaengerbank hat zusaetzliche Identifikationsdaten"));
       if (value == null)
       {
         this.transaction.removeChild(agent);
@@ -586,7 +591,7 @@ final class SepaTerminPain
         if (node instanceof Element && name.equals(node.getLocalName()) &&
             Objects.equals(parent.getNamespaceURI(),node.getNamespaceURI()))
         {
-          require(found == null,"Mehrdeutiges XML-Feld: " + name);
+          require(found == null,i18n.tr("Mehrdeutiges XML-Feld: {0}",name));
           found = (Element)node;
         }
       }
@@ -606,7 +611,7 @@ final class SepaTerminPain
   private static Element required(Element parent, String path)
   {
     Element value = child(parent,path);
-    require(value != null,"XML-Feld fehlt: " + path);
+    require(value != null,i18n.tr("XML-Feld fehlt: {0}",path));
     return value;
   }
 
@@ -684,7 +689,7 @@ final class SepaTerminPain
   private static void optional(Element parent, String path, String expected)
   {
     String value = text(parent,path);
-    require(value == null || expected.equals(value),"Nicht unterstuetzte SEPA-Belegung: " + path);
+    require(value == null || expected.equals(value),i18n.tr("Nicht unterstuetzte SEPA-Belegung: {0}",path));
   }
 
   /**
@@ -725,6 +730,32 @@ final class SepaTerminPain
   private static String normalize(String value)
   {
     return value == null || value.isEmpty() ? null : value;
+  }
+
+  /**
+   * Liefert die Beschriftung eines Eingabefeldes fuer Konfliktmeldungen.
+   * @param key der interne Feldname.
+   * @return die uebersetzte Beschriftung oder der technische Name.
+   */
+  private static String fieldName(String key)
+  {
+    switch (key)
+    {
+      case "name":
+        return i18n.tr("Empfänger");
+      case "iban":
+        return i18n.tr("IBAN");
+      case "bic":
+        return i18n.tr("BIC");
+      case "usage":
+        return i18n.tr("Verwendungszweck");
+      case "amount":
+        return i18n.tr("Betrag");
+      case "date":
+        return i18n.tr("Ausführungstermin");
+      default:
+        return key;
+    }
   }
 
   /**

@@ -67,7 +67,8 @@ public class HBCISepaTerminUeberweisungPrepareJob extends HBCISepaTerminUeberwei
       this.prepared = true;
       return;
     }
-    throw new ApplicationException(i18n.tr("Bankauftrag ist nicht mehr im aktuellen Bestand; Auftrag nicht gesendet"));
+    throw new ApplicationException(i18n.tr("Bankauftrag ist nicht mehr im aktuellen Bestand; Auftrag nicht gesendet." +
+        " Bitte Aufträge erneut von der Bank abrufen!"));
   }
 
   /**

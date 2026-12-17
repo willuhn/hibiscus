@@ -85,8 +85,8 @@ public class SepaTerminUeberweisungList extends AbstractView
     TablePart table = new TablePart(Settings.getDBService().createList(SepaTerminUeberweisung.class),new SepaTerminUeberweisungOpen());
     table.addColumn(new KontoColumn());
     table.addColumn(i18n.tr("Empfänger"),"empfaenger_name");
-    table.addColumn("IBAN","empfaenger_konto",new IbanFormatter());
-    table.addColumn("BIC","empfaenger_bic");
+    table.addColumn(i18n.tr("IBAN"),"empfaenger_konto",new IbanFormatter());
+    table.addColumn(i18n.tr("BIC"),"empfaenger_bic");
     table.addColumn(i18n.tr("Verwendungszweck"),"zweck");
     table.addColumn(i18n.tr("Betrag"),"betrag",new CurrencyFormatter(HBCIProperties.CURRENCY_DEFAULT_DE,HBCI.DECIMALFORMAT));
     table.addColumn(i18n.tr("Ausführungstermin"),"termin",new DateFormatter(HBCI.DATEFORMAT),false,Column.ALIGN_RIGHT);
