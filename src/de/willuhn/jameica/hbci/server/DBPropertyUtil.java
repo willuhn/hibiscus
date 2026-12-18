@@ -76,7 +76,7 @@ public class DBPropertyUtil
     /**
      * Prefix fuer BPDs.
      */
-    BPD("bpd",new HashSet(Arrays.asList("DauerSEPAEditPar","KontoauszugPar","KontoauszugPdfPar","KUmsZeitCamtPar","KreditkartenUmsatzPar"))),
+    BPD("bpd",new HashSet(Arrays.asList("DauerSEPAEditPar","TermUebSEPAListPar","TermUebSEPAEditPar","TermUebSEPADelPar","KontoauszugPar","KontoauszugPdfPar","KUmsZeitCamtPar","KreditkartenUmsatzPar"))),
     
     /**
      * Prefix fuer UPDs.
@@ -119,12 +119,18 @@ public class DBPropertyUtil
     }
     
     /**
-     * Liefert die optionalen Filter.
-     * @return die optionalen Filter.
+     * Prueft, ob ein Parameter zum Filter gehoert.
+     * @param name Name des Parameters.
+     * @return true, wenn der Parameter gespeichert werden soll.
      */
-    private Set<String> getFilter()
+    boolean accepts(String name)
     {
-      return this.filter;
+      if (this.filter == null || this.filter.isEmpty())
+        return true;
+      for (String part : this.filter)
+        if (name.contains(part))
+          return true;
+      return false;
     }
   }
   
@@ -182,24 +188,8 @@ public class DBPropertyUtil
       return false;
     }
 
-    // Checken, ob Filter definiert sind
-    Set<String> filters = prefix.getFilter();
-    if (filters != null && filters.size() > 0)
-    {
-      boolean found = false;
-      // Pruefen, ob der Name im Filter enthalten ist
-      for (String filter:filters)
-      {
-        if (name.contains(filter))
-        {
-          found = true;
-          break;
-        }
-      }
-      
-      if (!found)
-        return false;
-    }
+    if (!prefix.accepts(name))
+      return false;
     
     try
     {
@@ -274,6 +264,16 @@ public class DBPropertyUtil
     }
     
     return sb.toString();
+  }
+
+  /**
+   * Verwirft den Property-Cache nach einem Transaktions-Rollback.
+   * @param prefix der Prefix.
+   * @param scope der betroffene Scope.
+   */
+  public static void invalidateCache(Prefix prefix, String scope)
+  {
+    CACHE.invalidate(createScopeIdentifier(prefix,scope));
   }
 
   /**
