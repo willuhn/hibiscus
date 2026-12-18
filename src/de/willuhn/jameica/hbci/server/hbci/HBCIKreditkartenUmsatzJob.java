@@ -100,6 +100,6 @@ public class HBCIKreditkartenUmsatzJob extends HBCIUmsatzJob
   @Override
   public String getIdentifier()
   {
-    return g112 ? "KreditkartenUmsaetze" : "KreditkartenUmsatz";
+    return g112 ? "KreditkartenUmsatzHK" : "KreditkartenUmsatzDK";
   }
 }

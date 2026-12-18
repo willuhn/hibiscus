@@ -103,7 +103,7 @@ public class HBCISaldoJob extends AbstractHBCIJob {
    */
   public String getIdentifier()
   {
-    return g112 ? "KreditkartenSaldo" : "SaldoReq";
+    return g112 ? "KreditkartenSaldoHK" : "SaldoReq";
   }
 
   /**

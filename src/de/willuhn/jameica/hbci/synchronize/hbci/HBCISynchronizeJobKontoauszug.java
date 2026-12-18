@@ -47,14 +47,14 @@ public class HBCISynchronizeJobKontoauszug extends SynchronizeJobKontoauszug imp
     
     List<AbstractHBCIJob> jobs = new ArrayList<AbstractHBCIJob>();
     if (o.getSyncSaldo() || (forceSaldo != null && forceSaldo.booleanValue()))
-      jobs.add(new HBCISaldoJob(k,getCardSupport(k,Query.KreditkartenSaldo) != null));
+      jobs.add(new HBCISaldoJob(k,getCardSupport(k,Query.KreditkartenSaldoHK) != null));
     if (o.getSyncKontoauszuege() || (forceUmsatz != null && forceUmsatz.booleanValue()))
     {
       // FinTS G112 (HKKKU) vor DKKKU
-      Support support = getCardSupport(k,Query.KreditkartenUmsaetze);
+      Support support = getCardSupport(k,Query.KreditkartenUmsatzHK);
       final boolean g112 = support != null;
       if (!g112)
-        support = getCardSupport(k,Query.KreditkartenUmsatz);
+        support = getCardSupport(k,Query.KreditkartenUmsatzDK);
       if (support != null)
       {
         TypedProperties bpd = support.getBpd();
