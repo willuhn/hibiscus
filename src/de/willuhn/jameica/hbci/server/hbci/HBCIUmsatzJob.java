@@ -253,7 +253,7 @@ public class HBCIUmsatzJob extends AbstractHBCIJob
             skipped++;
             continue;
           }
-          else if (countInCurrentJobResult <= counter)  
+          else if (countInCurrentJobResult < counter)  
           {
             // In der Datenbank sind mehr als bislang abgerufen -> Ueberspringen
             duplicates.put(fromDB, countInCurrentJobResult+1);
@@ -350,7 +350,7 @@ public class HBCIUmsatzJob extends AbstractHBCIJob
               skipped++;
               continue;
             }
-            else if (countInCurrentJobResult <= counter)  
+            else if (countInCurrentJobResult < counter)  
             {
               // In der Datenbank sind mehr als bislang abgerufen -> Ueberspringen
               duplicates.put(fromDB, countInCurrentJobResult+1);
