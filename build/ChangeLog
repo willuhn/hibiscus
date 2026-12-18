@@ -1,6 +1,9 @@
-HEAD 2.13 (nightly)
+HEAD 2.15 (nightly)
 
-  * NEW: 1197 Untersützung für Skonto und Kundennummer beim Import von XRechnung/Zugferd
+2026-12-16 Version 2.14.0
+
+  * NEW: 1198 Update auf HBCI4Java 4.1.18 - https://github.com/hbci4j/hbci4java/releases/tag/hbci4j-core-4.1.18
+  * NEW: 1197 Unterstützung für Skonto und Kundennummer beim Import von XRechnung/Zugferd
   * NEW: 1196 Funktion zum Kopieren des Saldo im Kontextmenü von Konten
   * NEW: 1195 iban-commons aktualisiert auf 1.8.12
   * NEW: 1194 Zulässige Zeichen im Empfängernamen ergänzt
