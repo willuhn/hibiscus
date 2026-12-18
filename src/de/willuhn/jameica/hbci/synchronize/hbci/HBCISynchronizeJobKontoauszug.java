@@ -46,17 +46,22 @@ public class HBCISynchronizeJobKontoauszug extends SynchronizeJobKontoauszug imp
     SynchronizeOptions o = new SynchronizeOptions(k);
     
     List<AbstractHBCIJob> jobs = new ArrayList<AbstractHBCIJob>();
-    if (o.getSyncSaldo() || (forceSaldo != null && forceSaldo.booleanValue())) jobs.add(new HBCISaldoJob(k));
+    if (o.getSyncSaldo() || (forceSaldo != null && forceSaldo.booleanValue()))
+      jobs.add(new HBCISaldoJob(k,getCardSupport(k,Query.KreditkartenSaldoHK) != null));
     if (o.getSyncKontoauszuege() || (forceUmsatz != null && forceUmsatz.booleanValue()))
     {
-      Support support = getDkkkuSupport(k);
+      // FinTS G112 (HKKKU) vor DKKKU
+      Support support = getCardSupport(k,Query.KreditkartenUmsatzHK);
+      final boolean g112 = support != null;
+      if (!g112)
+        support = getCardSupport(k,Query.KreditkartenUmsatzDK);
       if (support != null)
       {
         TypedProperties bpd = support.getBpd();
         int timeRange = bpd != null ? bpd.getInt("timerange",0) : 0;
         boolean canMaxEntries = bpd != null && bpd.getBoolean("canmaxentries",false);
         Integer maxEntries = canMaxEntries ? Integer.valueOf(HBCIKreditkartenUmsatzJob.DEFAULT_MAX_ENTRIES) : null;
-        jobs.add(new HBCIKreditkartenUmsatzJob(k,timeRange,maxEntries));
+        jobs.add(new HBCIKreditkartenUmsatzJob(k,timeRange,maxEntries,g112));
       }
       else
       {
@@ -67,12 +72,12 @@ public class HBCISynchronizeJobKontoauszug extends SynchronizeJobKontoauszug imp
     return jobs.toArray(new AbstractHBCIJob[0]);
   }
 
-  private static Support getDkkkuSupport(Konto konto) throws RemoteException
+  private static Support getCardSupport(Konto konto, Query query) throws RemoteException
   {
     if (!isCreditCardAccount(konto))
       return null;
 
-    Support support = BPDUtil.getSupport(konto,Query.KreditkartenUmsatz);
+    Support support = BPDUtil.getSupport(konto,query);
     return support != null && support.isSupported() ? support : null;
   }
 

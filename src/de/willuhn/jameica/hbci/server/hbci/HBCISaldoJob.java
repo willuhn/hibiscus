@@ -32,6 +32,7 @@ import de.willuhn.util.ApplicationException;
 public class HBCISaldoJob extends AbstractHBCIJob {
 
 	private Konto konto = null;
+  private boolean g112 = false;
 
   /**
 	 * ct.
@@ -41,6 +42,19 @@ public class HBCISaldoJob extends AbstractHBCIJob {
    */
   public HBCISaldoJob(Konto konto) throws ApplicationException, RemoteException
 	{
+    this(konto,false);
+  }
+
+  /**
+   * ct.
+   * @param konto konto, fuer das der Saldo ermittelt werden soll.
+   * @param g112 true fuer den Kreditkartensaldo per HKKKS (FinTS G112).
+   * @throws ApplicationException
+   * @throws RemoteException
+   */
+  public HBCISaldoJob(Konto konto, boolean g112) throws ApplicationException, RemoteException
+	{
+    this.g112 = g112;
 		try
 		{
 			if (konto == null)
@@ -56,6 +70,13 @@ public class HBCISaldoJob extends AbstractHBCIJob {
         konto.setWaehrung(HBCIProperties.CURRENCY_DEFAULT_DE);
 			
 			setJobParam("my",Converter.HibiscusKonto2HBCIKonto(konto));
+      if (g112)
+      {
+        setJobParam("cardnumber",konto.getKontonummer());
+        String sub = konto.getUnterkonto();
+        if (sub != null && !sub.isBlank())
+          setJobParam("cardsubnumber",sub);
+      }
     }
 		catch (ApplicationException | RemoteException e)
 		{
@@ -82,7 +103,7 @@ public class HBCISaldoJob extends AbstractHBCIJob {
    */
   public String getIdentifier()
   {
-    return "SaldoReq";
+    return g112 ? "KreditkartenSaldoHK" : "SaldoReq";
   }
 
   /**
