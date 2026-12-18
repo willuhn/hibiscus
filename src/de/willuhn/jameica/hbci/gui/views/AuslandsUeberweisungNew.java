@@ -64,19 +64,6 @@ public class AuslandsUeberweisungNew extends AbstractView
         || (Boolean.parseBoolean(transfer.getMeta("transfer.bank.submitted",null)) &&
             !Boolean.parseBoolean(transfer.getMeta("transfer.bank.missing",null)));
     final boolean readOnly = transfer.ausgefuehrt() && !transfer.canChange();
-    if (bankauftrag)
-    {
-      if (transfer.getOrderID() == null)
-        cl.addText(i18n.tr("Bankauftrag ohne eindeutige Auftragsnummer. Bitte den Bankbestand pr\u00fcfen; eine Bankbearbeitung ist hier nicht m\u00f6glich."),true);
-      else
-      {
-        cl.addText(i18n.tr("Bei der Bank vorgemerkt. Vor \u00c4nderung oder L\u00f6schung wird der Bankauftrag erneut abgerufen."),true);
-        cl.addText(i18n.tr("Bankauftragsnummer: {0}",transfer.getOrderID()),false);
-        cl.addText(i18n.tr("Bank erlaubt: \u00c4ndern {0}, L\u00f6schen {1}",
-            transfer.canChange() ? i18n.tr("ja") : i18n.tr("nein"),
-            transfer.canDelete() ? i18n.tr("ja") : i18n.tr("nein")),false);
-      }
-    }
 		
     ColumnLayout cols = new ColumnLayout(getParent(),2);
 		
@@ -97,14 +84,15 @@ public class AuslandsUeberweisungNew extends AbstractView
     // Rechte Seite
     {
       Container container = new SimpleContainer(cols.getComposite());
-      container.addHeadline(i18n.tr("Auftrag und Termin"));
-      container.addInput(control.getTyp());
-      container.addLabelPair("",control.getSaveTyp());
-      container.addInput(control.getTermin());
       container.addHeadline(i18n.tr("SEPA"));
       container.addInput(control.getEndToEndId());
       container.addInput(control.getPmtInfId());
       container.addInput(control.getPurposeCode());
+      container.addHeadline(i18n.tr("Sonstige Informationen"));
+      container.addInput(control.getTyp());
+
+      container.addLabelPair("",control.getSaveTyp());
+      container.addInput(control.getTermin());
     }
 
     Container container = new SimpleContainer(getParent());
@@ -124,7 +112,7 @@ public class AuslandsUeberweisungNew extends AbstractView
       }
     },null,false,"edit-copy.png");
 
-    Button execute = new Button(bankauftrag ? i18n.tr("Jetzt aktualisieren...") : i18n.tr("Jetzt ausfï¿½hren..."), new Action() {
+    Button execute = new Button(bankauftrag ? i18n.tr("Jetzt aktualisieren...") : i18n.tr("Jetzt ausführen..."), new Action() {
       public void handleAction(Object context) throws ApplicationException {
 				if (control.handleStore())
   				new AuslandsUeberweisungExecute().handleAction(transfer);
