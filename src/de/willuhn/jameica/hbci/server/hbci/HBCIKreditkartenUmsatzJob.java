@@ -19,7 +19,7 @@ import de.willuhn.jameica.hbci.rmi.Konto;
 import de.willuhn.util.ApplicationException;
 
 /**
- * Job fuer den Abruf von Kreditkartenumsaetzen per DKKKU.
+ * Job fuer den Abruf von Kreditkartenumsaetzen per DKKKU oder HKKKU (FinTS G112).
  */
 public class HBCIKreditkartenUmsatzJob extends HBCIUmsatzJob
 {
@@ -27,6 +27,8 @@ public class HBCIKreditkartenUmsatzJob extends HBCIUmsatzJob
    * Standardwert fuer die maximale Anzahl Eintraege pro Antwort.
    */
   public final static int DEFAULT_MAX_ENTRIES = 999;
+
+  private final boolean g112;
 
   /**
    * ct.
@@ -40,7 +42,24 @@ public class HBCIKreditkartenUmsatzJob extends HBCIUmsatzJob
   public HBCIKreditkartenUmsatzJob(Konto konto, int timeRange, Integer maxEntries)
       throws ApplicationException, RemoteException
   {
+    this(konto,timeRange,maxEntries,false);
+  }
+
+  /**
+   * ct.
+   * @param konto das Kreditkartenkonto.
+   * @param timeRange maximaler Umsatzzeitraum laut BPD.
+   * @param maxEntries maximale Anzahl Eintraege oder NULL, wenn der Parameter
+   * von der Bank nicht unterstuetzt wird.
+   * @param g112 true fuer HKKKU nach FinTS G112, false fuer DKKKU.
+   * @throws ApplicationException
+   * @throws RemoteException
+   */
+  public HBCIKreditkartenUmsatzJob(Konto konto, int timeRange, Integer maxEntries, boolean g112)
+      throws ApplicationException, RemoteException
+  {
     super(konto);
+    this.g112 = g112;
 
     final LocalDate today = LocalDate.now();
     if (maxEntries != null && (maxEntries.intValue() < 1 || maxEntries.intValue() > 9999))
@@ -81,6 +100,6 @@ public class HBCIKreditkartenUmsatzJob extends HBCIUmsatzJob
   @Override
   public String getIdentifier()
   {
-    return "KreditkartenUmsatz";
+    return g112 ? "KreditkartenUmsaetze" : "KreditkartenUmsatz";
   }
 }
