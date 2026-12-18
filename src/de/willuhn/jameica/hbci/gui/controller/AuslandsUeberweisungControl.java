@@ -123,9 +123,15 @@ public class AuslandsUeberweisungControl extends AbstractControl
       this.transfer = (AuslandsUeberweisung) o;
       return this.transfer;
     }
-    
+
     this.transfer = (AuslandsUeberweisung) Settings.getDBService().createObject(AuslandsUeberweisung.class,null);
     return this.transfer;
+  }
+
+  private boolean isEditable() throws RemoteException
+  {
+    AuslandsUeberweisung u = getTransfer();
+    return !u.ausgefuehrt() || u.canChange();
   }
   
   /**
@@ -180,7 +186,7 @@ public class AuslandsUeberweisungControl extends AbstractControl
     empfName = new AddressInput(getTransfer().getGegenkontoName(), AddressFilter.FOREIGN);
     empfName.setMandatory(true);
     empfName.addListener(new EmpfaengerListener());
-    empfName.setEnabled(!getTransfer().ausgefuehrt());
+    empfName.setEnabled(isEditable());
     return empfName;
   }
 
@@ -197,7 +203,7 @@ public class AuslandsUeberweisungControl extends AbstractControl
 
     empfkto = new IBANInput(getTransfer().getGegenkontoNummer(),this.getEmpfaengerBic());
     empfkto.setMandatory(true);
-    empfkto.setEnabled(!getTransfer().ausgefuehrt());
+    empfkto.setEnabled(isEditable());
     return empfkto;
   }
 
@@ -211,7 +217,7 @@ public class AuslandsUeberweisungControl extends AbstractControl
     if (this.bic == null)
     {
       this.bic = new BICInput(getTransfer().getGegenkontoBLZ());
-      this.bic.setEnabled(!getTransfer().ausgefuehrt());
+      this.bic.setEnabled(isEditable());
     }
     return this.bic;
   }
@@ -280,7 +286,7 @@ public class AuslandsUeberweisungControl extends AbstractControl
     if (zweck != null)
       return zweck;
     zweck = new ZweckInput(getTransfer().getZweck(),this.getZweckPreview());
-    zweck.setEnabled(!getTransfer().ausgefuehrt());
+    zweck.setEnabled(isEditable());
     return zweck;
   }
   
@@ -317,7 +323,7 @@ public class AuslandsUeberweisungControl extends AbstractControl
     Konto k = t.getKonto();
     betrag.setComment(k == null ? HBCIProperties.CURRENCY_DEFAULT_DE : k.getWaehrung());
     betrag.setMandatory(true);
-    betrag.setEnabled(!getTransfer().ausgefuehrt());
+    betrag.setEnabled(isEditable());
     
     return betrag;
   }
@@ -333,6 +339,7 @@ public class AuslandsUeberweisungControl extends AbstractControl
       return this.termin;
     
     this.termin = new TerminInput((Terminable) getTransfer());
+    this.termin.setEnabled(isEditable());
     this.termin.setName(this.termin.getName() + "  "); // ein kleines bisschen extra Platz lassen, damit auch "Ausführungstermin" hin passt
     this.termin.addListener(new Listener() {
       public void handleEvent(Event event)
@@ -468,8 +475,10 @@ public class AuslandsUeberweisungControl extends AbstractControl
     try
     {
       t = this.getTransfer();
-      if (t.ausgefuehrt()) // BUGZILLA 1197
+      if (t.ausgefuehrt() && t.getOrderID() == null) // BUGZILLA 1197
         return true;
+      if (t.getOrderID() != null && !t.canChange())
+        throw new ApplicationException(i18n.tr("Der Bankauftrag kann nicht ge\u00e4ndert werden. Bitte zuerst die Terminauftr\u00e4ge abrufen."));
       
       t.transactionBegin();
 
@@ -606,7 +615,10 @@ public class AuslandsUeberweisungControl extends AbstractControl
           return;
 
         t.setKonto(k);
-        
+        if (t.getOrderID() != null || t.getMeta("transfer.bank.anonymous",null) != null ||
+            Boolean.parseBoolean(t.getMeta("transfer.bank.submitted",null)))
+          return;
+
         ///////////////////////////////////////////////////////////////////////
         // Automatische Auswahl der Auftragsart
         
@@ -614,10 +626,6 @@ public class AuslandsUeberweisungControl extends AbstractControl
         getSaveTyp().setValue(save);
         
         if (!save)
-          return;
-
-        // Einen explizit vorbelegten Terminauftrag beim Oeffnen nicht durch die Kontovorgabe ersetzen.
-        if (event == null && t.isTerminUeberweisung())
           return;
         
         final AuslandsUeberweisungTyp ct = (AuslandsUeberweisungTyp) getTyp().getValue();

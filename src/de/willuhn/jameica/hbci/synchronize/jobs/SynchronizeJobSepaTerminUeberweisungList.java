@@ -2,7 +2,7 @@ package de.willuhn.jameica.hbci.synchronize.jobs;
 
 import java.rmi.RemoteException;
 
-import de.willuhn.jameica.hbci.gui.action.SepaTerminUeberweisungList;
+import de.willuhn.jameica.hbci.gui.action.AuslandsUeberweisungList;
 import de.willuhn.jameica.hbci.rmi.Konto;
 import de.willuhn.util.ApplicationException;
 
@@ -34,7 +34,7 @@ public class SynchronizeJobSepaTerminUeberweisungList extends AbstractSynchroniz
   @Override
   public void configure() throws ApplicationException
   {
-    new SepaTerminUeberweisungList().handleAction(null);
+    new AuslandsUeberweisungList().handleAction(null);
   }
 
   /**

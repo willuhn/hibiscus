@@ -14,7 +14,7 @@ import org.kapott.hbci.status.HBCIStatus;
 
 import de.willuhn.jameica.hbci.rmi.HibiscusDBObject;
 import de.willuhn.jameica.hbci.rmi.Konto;
-import de.willuhn.jameica.hbci.rmi.SepaTerminUeberweisung;
+import de.willuhn.jameica.hbci.rmi.AuslandsUeberweisung;
 import de.willuhn.jameica.hbci.server.Converter;
 import de.willuhn.logging.Logger;
 import de.willuhn.util.ApplicationException;
@@ -24,7 +24,7 @@ import de.willuhn.util.ApplicationException;
  */
 abstract class AbstractHBCISepaTerminUeberweisungMutationJob extends AbstractHBCIJob
 {
-  protected final SepaTerminUeberweisung auftrag;
+  protected final AuslandsUeberweisung auftrag;
   protected final Konto konto;
   protected final String orderID;
   protected Date executionDate;
@@ -41,26 +41,20 @@ abstract class AbstractHBCISepaTerminUeberweisungMutationJob extends AbstractHBC
    * @throws RemoteException
    * @throws ApplicationException
    */
-  AbstractHBCISepaTerminUeberweisungMutationJob(SepaTerminUeberweisung auftrag, boolean delete)
+  AbstractHBCISepaTerminUeberweisungMutationJob(AuslandsUeberweisung auftrag, boolean delete)
       throws RemoteException, ApplicationException
   {
     if (auftrag == null || auftrag.isNewObject() ||
-        Integer.valueOf(1).equals(auftrag.getAttribute("uncertain")) ||
         (delete ? !auftrag.canDelete() : !auftrag.canChange()))
       throw new ApplicationException(i18n.tr("Bankberechtigung oder eindeutige Auftragszuordnung fehlen"));
     this.auftrag = auftrag;
     this.konto = auftrag.getKonto();
     this.orderID = auftrag.getOrderID();
     this.delete = delete;
-    if (this.konto == null || blank(this.konto.getIban()) || blank(this.orderID) || "9999999999".equals(this.orderID) ||
-        !this.orderID.equals(auftrag.getAttribute("bank_orderid")) ||
-        !this.konto.getIban().equals(auftrag.getAttribute("srciban")))
+    if (this.konto == null || blank(this.konto.getIban()) || blank(this.orderID) || "9999999999".equals(this.orderID))
       throw new ApplicationException(i18n.tr("Bankauftrag ist nicht eindeutig zuordenbar"));
-    if (!delete && (auftrag.getZweck2() != null || auftrag.getWeitereVerwendungszwecke().length != 0))
-      throw new ApplicationException(i18n.tr("Mehrteiliger Verwendungszweck kann hier nicht geaendert werden"));
-    Map<String,String> displayed = SepaTerminPain.displayed(auftrag);
-    this.expected = delete ? displayed : SepaTerminPain.baseline(auftrag);
-    this.changes = delete ? null : SepaTerminPain.changes(this.expected,displayed);
+    this.expected = SepaTerminPain.baseline(auftrag);
+    this.changes = delete ? null : SepaTerminPain.changes(this.expected,SepaTerminPain.displayed(auftrag));
   }
 
   /**

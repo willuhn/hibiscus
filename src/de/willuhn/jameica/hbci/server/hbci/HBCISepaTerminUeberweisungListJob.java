@@ -19,12 +19,11 @@ import de.willuhn.datasource.rmi.DBIterator;
 import de.willuhn.jameica.hbci.Settings;
 import de.willuhn.jameica.hbci.messaging.ImportMessage;
 import de.willuhn.jameica.hbci.messaging.ObjectChangedMessage;
-import de.willuhn.jameica.hbci.messaging.ObjectDeletedMessage;
+import de.willuhn.jameica.hbci.rmi.AuslandsUeberweisung;
 import de.willuhn.jameica.hbci.rmi.HibiscusDBObject;
 import de.willuhn.jameica.hbci.rmi.Konto;
-import de.willuhn.jameica.hbci.rmi.SepaTerminUeberweisung;
 import de.willuhn.jameica.hbci.server.Converter;
-import de.willuhn.jameica.hbci.server.SepaTerminUeberweisungImpl;
+import de.willuhn.jameica.hbci.server.DBPropertyUtil;
 import de.willuhn.jameica.system.Application;
 import de.willuhn.util.ApplicationException;
 
@@ -130,69 +129,80 @@ public class HBCISepaTerminUeberweisungListJob extends AbstractHBCIJob
    */
   private void reconcile(Entry[] entries, Properties raw, List<String> prefixes) throws RemoteException, ApplicationException
   {
-    Map<String,SepaTerminUeberweisung> existing = new HashMap<String,SepaTerminUeberweisung>();
-    List<SepaTerminUeberweisung> stale = new ArrayList<SepaTerminUeberweisung>();
-    DBIterator iterator = this.konto.getSepaTerminUeberweisungen();
+    Map<String,AuslandsUeberweisung> existing = new HashMap<String,AuslandsUeberweisung>();
+    DBIterator iterator = Settings.getDBService().createList(AuslandsUeberweisung.class);
+    iterator.addFilter("konto_id = ?",this.konto.getID());
     while (iterator.hasNext())
     {
-      SepaTerminUeberweisung local = (SepaTerminUeberweisung) iterator.next();
+      AuslandsUeberweisung local = (AuslandsUeberweisung) iterator.next();
       String id = SepaTerminListSupport.normalizedID(local.getOrderID());
-      if (Integer.valueOf(1).equals(local.getAttribute("uncertain")) ||
-          (id == null && Integer.valueOf(1).equals(local.getAttribute("bank_record"))))
-      {
-        stale.add(local);
-        continue;
-      }
-      if (id != null && existing.put(id,local) != null)
+      String key = id == null ? local.getMeta("transfer.bank.anonymous",null) : "id:" + id;
+      if (key != null && existing.put(key,local) != null)
         throw new ApplicationException(i18n.tr("Doppelte lokale Order-ID; kein Abgleich"));
     }
 
     Set<String> seen = new HashSet<String>();
-    List<SepaTerminUeberweisungImpl> incoming = new ArrayList<SepaTerminUeberweisungImpl>();
+    Map<String,Integer> anonymousCounts = new HashMap<String,Integer>();
+    List<AuslandsUeberweisung> incoming = new ArrayList<AuslandsUeberweisung>();
     for (int i = 0; i < entries.length; i++)
     {
       Entry entry = entries[i];
       String id = SepaTerminListSupport.normalizedID(entry.orderid);
       String prefix = prefixes.get(i);
-      if ((id != null && !seen.add(id)) || entry.other == null ||
+      if (entry.other == null ||
           blank(entry.other.iban) || blank(entry.other.name) ||
+          entry.other.iban.length() > 40 || entry.other.name.length() > 140 ||
+          (entry.other.bic != null && entry.other.bic.length() > 15) ||
           entry.value == null || !"EUR".equals(entry.value.getCurr()) || entry.date == null ||
           !Double.isFinite(entry.value.getBigDecimalValue().doubleValue()) || entry.value.getBigDecimalValue().signum() <= 0 ||
           entry.usage == null || entry.usage.length > 1)
         throw new ApplicationException(i18n.tr("Unvollstaendige oder mehrdeutige Bankantwort; kein Abgleich"));
 
-      SepaTerminUeberweisungImpl local = (SepaTerminUeberweisungImpl) Settings.getDBService().createObject(SepaTerminUeberweisung.class,null);
+      String key;
+      if (id != null)
+        key = "id:" + id;
+      else
+      {
+        String fingerprint = SepaTerminListSupport.anonymousKey(entry);
+        int count = anonymousCounts.containsKey(fingerprint) ? anonymousCounts.get(fingerprint) + 1 : 1;
+        anonymousCounts.put(fingerprint,count);
+        key = fingerprint + ":" + count;
+      }
+      if (!seen.add(key))
+        throw new ApplicationException(i18n.tr("Doppelte Order-ID in der Bankantwort; kein Abgleich"));
+
+      AuslandsUeberweisung local = (AuslandsUeberweisung) Settings.getDBService().createObject(AuslandsUeberweisung.class,null);
       local.setKonto(this.konto);
       local.setOrderID(id);
-      local.setBankRecord(true);
+      if (id == null)
+        local.setMeta("transfer.bank.anonymous",key);
+      local.setTerminUeberweisung(true);
       local.setGegenkontoNummer(entry.other.iban);
       local.setGegenkontoBLZ(entry.other.bic);
       local.setGegenkontoName(entry.other.name);
       local.setBetrag(entry.value.getBigDecimalValue().doubleValue());
       local.setTermin(entry.date);
       local.setZweck(SepaTerminPain.limitUsage(entry.usage.length == 0 ? null : entry.usage[0]));
-      local.setZweck2(null);
-      local.setWeitereVerwendungszwecke(null);
-      local.setChangable(entry.can_change);
-      local.setDeletable(entry.can_delete);
+      local.setMeta("transfer.bank.change",Boolean.toString(entry.can_change));
+      local.setMeta("transfer.bank.delete",Boolean.toString(entry.can_delete));
       SepaTerminPain.read(raw.getProperty(prefix + ".sepapain"),local,this.konto);
       incoming.add(local);
     }
 
-    // Erst nach vollstaendiger Validierung speichern; niemals nach einem Fehler loeschen.
-    List<SepaTerminUeberweisung> changed = new ArrayList<SepaTerminUeberweisung>();
-    List<SepaTerminUeberweisung> added = new ArrayList<SepaTerminUeberweisung>();
-    List<ObjectDeletedMessage> deleted = new ArrayList<ObjectDeletedMessage>();
+    List<AuslandsUeberweisung> changed = new ArrayList<AuslandsUeberweisung>();
+    List<AuslandsUeberweisung> added = new ArrayList<AuslandsUeberweisung>();
     this.konto.transactionBegin();
     try
     {
-      for (SepaTerminUeberweisungImpl remote : incoming)
+      for (AuslandsUeberweisung remote : incoming)
       {
         String id = SepaTerminListSupport.normalizedID(remote.getOrderID());
-        SepaTerminUeberweisungImpl local = id == null ? null : (SepaTerminUeberweisungImpl) existing.get(id);
+        String key = id == null ? remote.getMeta("transfer.bank.anonymous",null) : "id:" + id;
+        AuslandsUeberweisung local = existing.get(key);
         if (local == null)
         {
           local = remote;
+          local.setAusgefuehrt(true);
           added.add(local);
         }
         else
@@ -203,29 +213,26 @@ public class HBCISepaTerminUeberweisungListJob extends AbstractHBCIJob
           local.setBetrag(remote.getBetrag());
           local.setTermin(remote.getTermin());
           local.setZweck(remote.getZweck());
-          local.setZweck2(null);
-          local.setWeitereVerwendungszwecke(null);
-          local.setChangable(remote.canChange());
-          local.setDeletable(remote.canDelete());
-          local.setBankRecord(true);
           local.setEndtoEndId(remote.getEndtoEndId());
           local.setPmtInfId(remote.getPmtInfId());
           local.setPurposeCode(remote.getPurposeCode());
-          for (String key : new String[] {"srciban", "bank_orderid", "bank_iban", "bank_bic",
-              "bank_name", "bank_betrag", "bank_zweck", "bank_termin"})
-            local.setAttribute(key,remote.getAttribute(key));
+          for (String field : new String[] {"change", "delete", "name", "iban", "bic", "usage", "amount", "date"})
+            local.setMeta("transfer.bank." + field,remote.getMeta("transfer.bank." + field,null));
+          local.storeBankSnapshot();
           changed.add(local);
         }
-        local.store();
       }
-      for (Map.Entry<String,SepaTerminUeberweisung> item : existing.entrySet())
+      for (Map.Entry<String,AuslandsUeberweisung> item : existing.entrySet())
         if (!seen.contains(item.getKey()))
-          stale.add(item.getValue());
-      for (SepaTerminUeberweisung item : stale)
-      {
-        deleted.add(new ObjectDeletedMessage(item,item.getID()));
-        item.delete();
-      }
+        {
+          AuslandsUeberweisung local = item.getValue();
+          local.setMeta("transfer.bank.missing","true");
+          local.setOrderID(null);
+          local.setMeta("transfer.bank.anonymous",null);
+          local.setMeta("transfer.bank.change",null);
+          local.setMeta("transfer.bank.delete",null);
+          changed.add(local);
+        }
       this.konto.transactionCommit();
     }
     catch (RemoteException | ApplicationException | RuntimeException e)
@@ -238,13 +245,12 @@ public class HBCISepaTerminUeberweisungListJob extends AbstractHBCIJob
       {
         e.addSuppressed(rollback);
       }
+      DBPropertyUtil.invalidateCache(DBPropertyUtil.Prefix.META,"aueberweisung");
       throw e;
     }
-    for (ObjectDeletedMessage message : deleted)
-      Application.getMessagingFactory().sendMessage(message);
-    for (SepaTerminUeberweisung item : changed)
+    for (AuslandsUeberweisung item : changed)
       Application.getMessagingFactory().sendMessage(new ObjectChangedMessage(item));
-    for (SepaTerminUeberweisung item : added)
+    for (AuslandsUeberweisung item : added)
       Application.getMessagingFactory().sendMessage(new ImportMessage(item));
     Application.getMessagingFactory().sendMessage(new ObjectChangedMessage(this.konto));
   }

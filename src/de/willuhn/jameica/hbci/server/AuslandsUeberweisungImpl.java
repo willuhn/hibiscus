@@ -30,6 +30,7 @@ import de.willuhn.util.I18N;
  */
 public class AuslandsUeberweisungImpl extends AbstractBaseUeberweisungImpl implements AuslandsUeberweisung
 {
+  private final ThreadLocal<Boolean> storingBankSnapshot = new ThreadLocal<Boolean>();
   private final static transient I18N i18n = Application.getPluginLoader().getPlugin(HBCI.class).getResources().getI18N();
 
   /**
@@ -44,6 +45,58 @@ public class AuslandsUeberweisungImpl extends AbstractBaseUeberweisungImpl imple
    */
   protected String getTableName() {
     return "aueberweisung";
+  }
+
+  @Override
+  public String getOrderID() throws RemoteException
+  {
+    return this.getMeta("transfer.bank.orderid",null);
+  }
+
+  @Override
+  public void setOrderID(String id) throws RemoteException
+  {
+    this.setMeta("transfer.bank.orderid",id);
+  }
+
+  @Override
+  public boolean canChange() throws RemoteException
+  {
+    return getOrderID() != null && Boolean.parseBoolean(getMeta("transfer.bank.change",null));
+  }
+
+  @Override
+  public boolean canDelete() throws RemoteException
+  {
+    return getOrderID() != null && Boolean.parseBoolean(getMeta("transfer.bank.delete",null));
+  }
+
+  @Override
+  protected boolean allowExecutedModification() throws RemoteException
+  {
+    return getOrderID() != null || getMeta("transfer.bank.anonymous",null) != null;
+  }
+
+  @Override
+  protected boolean markingExecuted()
+  {
+    return Boolean.TRUE.equals(this.storingBankSnapshot.get()) || super.markingExecuted();
+  }
+
+  @Override
+  public void storeBankSnapshot() throws RemoteException, ApplicationException
+  {
+    if (!this.ausgefuehrt() || !this.allowExecutedModification())
+      throw new ApplicationException(i18n.tr("Kein vorgemerkter Bankauftrag"));
+    try
+    {
+      this.storingBankSnapshot.set(Boolean.TRUE);
+      this.store();
+    }
+    finally
+    {
+      this.storingBankSnapshot.remove();
+    }
   }
 
   /**

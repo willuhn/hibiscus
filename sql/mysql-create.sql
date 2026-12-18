@@ -360,37 +360,6 @@ CREATE TABLE sepadauerauftrag (
      , PRIMARY KEY (id)
 ) ENGINE=InnoDB;
 
-CREATE TABLE sepaterminueberweisung (
-       id int AUTO_INCREMENT PRIMARY KEY
-     , konto_id integer NOT NULL
-     , empfaenger_konto VARCHAR(40) NOT NULL
-     , empfaenger_name VARCHAR(140) NOT NULL
-     , empfaenger_bic VARCHAR(15)
-     , betrag DOUBLE PRECISION NOT NULL
-     , zweck VARCHAR(140)
-     , zweck2 VARCHAR(140)
-     , zweck3 VARCHAR(2000)
-     , termin DATE NOT NULL
-     , orderid VARCHAR(100)
-     , endtoendid VARCHAR(35)
-     , pmtinfid VARCHAR(35)
-     , purposecode VARCHAR(10)
-     , srciban VARCHAR(40)
-     , canchange integer
-     , candelete integer
-     , uncertain integer
-     , bank_record integer DEFAULT 0
-     , bank_orderid VARCHAR(100)
-     , bank_iban VARCHAR(40)
-     , bank_bic VARCHAR(15)
-     , bank_name VARCHAR(140)
-     , bank_betrag DOUBLE PRECISION
-     , bank_zweck VARCHAR(140)
-     , bank_termin DATE
-     , FOREIGN KEY (konto_id) REFERENCES konto(id)
-) ENGINE=InnoDB;
-CREATE INDEX idx_sepatermin_konto ON sepaterminueberweisung(konto_id);
-
 CREATE TABLE version (
        id int(10) AUTO_INCREMENT
      , name VARCHAR(255) NOT NULL
@@ -515,4 +484,4 @@ ALTER TABLE protokoll ADD INDEX (datum);
 ALTER TABLE ueberweisung ADD INDEX (termin);
 ALTER TABLE lastschrift ADD INDEX (termin);
 
-INSERT INTO version (name,version) values ('db',72);
+INSERT INTO version (name,version) values ('db',71);

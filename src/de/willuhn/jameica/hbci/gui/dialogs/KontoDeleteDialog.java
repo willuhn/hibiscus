@@ -169,7 +169,6 @@ public class KontoDeleteDialog extends AbstractDialog<Boolean>
                   added |= add(i18n.tr("Elektr. Kontoauszüge"),konto.getKontoauszuege().size(),i18n.tr("Die PDF-Dateien werden nicht gelöscht"));
                   added |= add(i18n.tr("Überweisungen"),konto.getAuslandsUeberweisungen().size(),i18n.tr("Gesendete Terminüberweisungen werden nicht bei der Bank gelöscht"));
                   added |= add(i18n.tr("Daueraufträge"),konto.getDauerauftraege().size(),i18n.tr("Aufträge werden nicht bei der Bank gelöscht"));
-                  added |= add(i18n.tr("Bankseitige Terminüberweisungen"),konto.getSepaTerminUeberweisungen().size(),i18n.tr("Aufträge werden nicht bei der Bank gelöscht"));
                   added |= add(i18n.tr("Lastschriften"),konto.getSepaLastschriften().size(),null);
                   added |= add(i18n.tr("Sammelüberweisungen"),konto.getSepaSammelUeberweisungen().size(),null);
                   added |= add(i18n.tr("Sammellastschriften"),konto.getSepaSammelLastschriften().size(),null);

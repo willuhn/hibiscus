@@ -2,7 +2,7 @@ package de.willuhn.jameica.hbci.synchronize.hbci;
 
 import java.rmi.RemoteException;
 
-import de.willuhn.jameica.hbci.rmi.SepaTerminUeberweisung;
+import de.willuhn.jameica.hbci.rmi.AuslandsUeberweisung;
 import de.willuhn.jameica.hbci.server.hbci.AbstractHBCIJob;
 import de.willuhn.jameica.hbci.server.hbci.HBCISepaTerminUeberweisungPrepareJob;
 import de.willuhn.jameica.hbci.synchronize.jobs.SynchronizeJobSepaTerminUeberweisungDelete;
@@ -19,6 +19,6 @@ public class HBCISynchronizeJobSepaTerminUeberweisungDelete extends SynchronizeJ
   @Override
   public AbstractHBCIJob[] createHBCIJobs() throws RemoteException, ApplicationException
   {
-    return new AbstractHBCIJob[]{new HBCISepaTerminUeberweisungPrepareJob((SepaTerminUeberweisung) this.getContext(CTX_ENTITY),true)};
+    return new AbstractHBCIJob[]{new HBCISepaTerminUeberweisungPrepareJob((AuslandsUeberweisung) this.getContext(CTX_ENTITY),true)};
   }
 }

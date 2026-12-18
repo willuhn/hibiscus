@@ -1,6 +1,10 @@
 package de.willuhn.jameica.hbci.server.hbci;
 
 import java.util.ArrayList;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -26,6 +30,32 @@ final class SepaTerminListSupport
     if (id == null || id.trim().isEmpty() || "9999999999".equals(id.trim()))
       return null;
     return id.trim();
+  }
+
+  /**
+   * Kennzeichnet nur fuer den Listenabgleich Auftraege ohne Bank-ID.
+   * Diese Kennung darf nie fuer einen Bankauftrag verwendet werden.
+   */
+  static String anonymousKey(Entry entry)
+  {
+    try
+    {
+      MessageDigest digest = MessageDigest.getInstance("SHA-256");
+      String[] values = {entry.other.name, entry.other.iban, entry.other.bic,
+          entry.value.getBigDecimalValue().stripTrailingZeros().toPlainString(),
+          new java.sql.Date(entry.date.getTime()).toString(),
+          entry.usage.length == 0 ? null : entry.usage[0]};
+      for (String value : values)
+      {
+        String s = value == null ? "" : value.trim();
+        digest.update((s.length() + ":" + s).getBytes(StandardCharsets.UTF_8));
+      }
+      return "data:" + HexFormat.of().formatHex(digest.digest());
+    }
+    catch (NoSuchAlgorithmException e)
+    {
+      throw new IllegalStateException("SHA-256 nicht verfuegbar",e);
+    }
   }
 
   /**

@@ -8,8 +8,9 @@ import org.kapott.hbci.GV.HBCIJob;
 import org.kapott.hbci.GV_Result.GVRTermUebEdit;
 
 import de.willuhn.jameica.hbci.messaging.ObjectChangedMessage;
-import de.willuhn.jameica.hbci.rmi.SepaTerminUeberweisung;
+import de.willuhn.jameica.hbci.rmi.AuslandsUeberweisung;
 import de.willuhn.jameica.hbci.server.hbci.tests.PreTimeRestriction;
+import de.willuhn.jameica.messaging.StatusBarMessage;
 import de.willuhn.jameica.system.Application;
 import de.willuhn.logging.Logger;
 import de.willuhn.util.ApplicationException;
@@ -27,7 +28,7 @@ public class HBCISepaTerminUeberweisungEditJob extends AbstractHBCISepaTerminUeb
    * @throws RemoteException
    * @throws ApplicationException
    */
-  public HBCISepaTerminUeberweisungEditJob(SepaTerminUeberweisung auftrag) throws RemoteException, ApplicationException
+  public HBCISepaTerminUeberweisungEditJob(AuslandsUeberweisung auftrag) throws RemoteException, ApplicationException
   {
     super(auftrag,false);
   }
@@ -72,18 +73,24 @@ public class HBCISepaTerminUeberweisungEditJob extends AbstractHBCISepaTerminUeb
     if (getJobResult() instanceof GVRTermUebEdit)
     {
       GVRTermUebEdit result = (GVRTermUebEdit) getJobResult();
-      newID = result.getOrderId();
-      oldID = result.getOrderIdOld();
+      newID = SepaTerminListSupport.normalizedID(result.getOrderId());
+      oldID = SepaTerminListSupport.normalizedID(result.getOrderIdOld());
     }
-    boolean uncertain = newID == null || newID.trim().isEmpty() ||
-        (oldID != null && !oldID.trim().isEmpty() && !this.orderID.equals(oldID));
-    this.auftrag.markBankEditConfirmed(uncertain ? null : newID.trim(),uncertain);
-    this.auftrag.store();
+    boolean uncertain = newID == null || (oldID != null && !this.orderID.equals(oldID));
+    this.auftrag.setMeta("transfer.bank.submitted","true");
+    this.auftrag.setOrderID(uncertain ? null : newID);
+    this.auftrag.setMeta("transfer.bank.change",null);
+    this.auftrag.setMeta("transfer.bank.delete",null);
     this.confirmed = true;
     Application.getMessagingFactory().sendMessage(new ObjectChangedMessage(this.auftrag));
     Application.getMessagingFactory().sendMessage(new ObjectChangedMessage(this.konto));
     if (uncertain)
+    {
       Logger.warn("Aenderung bestaetigt, aber Bank-Order-ID ungeklaert; Bestand wird erneut abgerufen");
+      Application.getMessagingFactory().sendMessage(new StatusBarMessage(
+          i18n.tr("\u00c4nderung best\u00e4tigt, aber die neue Auftragsnummer ist unklar. Bitte den Bankbestand pr\u00fcfen."),
+          StatusBarMessage.TYPE_INFO));
+    }
   }
 
   /**

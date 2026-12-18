@@ -333,13 +333,6 @@ public interface Konto extends HibiscusDBObject, Checksum, Flaggable
    */
   public DBIterator getSepaDauerauftraege() throws RemoteException;
 
-  /**
-   * Liefert die lokalen Kopien der bankseitigen SEPA-Termin-Ueberweisungen dieses Kontos.
-   * @return Liste der SEPA-Termin-Ueberweisungen.
-   * @throws RemoteException
-   */
-  public DBIterator getSepaTerminUeberweisungen() throws RemoteException;
-
 	/**
 	 * Liefert alle Lastschriften, die fuer das Konto vorliegen.
 	 * @return Liste der Lastschriften.

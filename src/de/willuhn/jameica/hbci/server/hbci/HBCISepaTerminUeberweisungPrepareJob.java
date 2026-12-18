@@ -8,7 +8,7 @@ import java.util.Properties;
 import org.kapott.hbci.GV_Result.GVRTermUebList;
 import org.kapott.hbci.GV_Result.GVRTermUebList.Entry;
 
-import de.willuhn.jameica.hbci.rmi.SepaTerminUeberweisung;
+import de.willuhn.jameica.hbci.rmi.AuslandsUeberweisung;
 import de.willuhn.util.ApplicationException;
 
 /**
@@ -26,7 +26,7 @@ public class HBCISepaTerminUeberweisungPrepareJob extends HBCISepaTerminUeberwei
    * @throws RemoteException
    * @throws ApplicationException
    */
-  public HBCISepaTerminUeberweisungPrepareJob(SepaTerminUeberweisung auftrag, boolean delete)
+  public HBCISepaTerminUeberweisungPrepareJob(AuslandsUeberweisung auftrag, boolean delete)
       throws RemoteException, ApplicationException
   {
     super(auftrag.getKonto());

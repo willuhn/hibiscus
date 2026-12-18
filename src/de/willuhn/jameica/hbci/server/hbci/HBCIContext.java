@@ -20,7 +20,6 @@ import de.willuhn.jameica.hbci.rmi.HBCIDBService;
 import de.willuhn.jameica.hbci.rmi.HibiscusDBObject;
 import de.willuhn.jameica.hbci.rmi.Konto;
 import de.willuhn.jameica.hbci.rmi.SepaDauerauftrag;
-import de.willuhn.jameica.hbci.rmi.SepaTerminUeberweisung;
 import de.willuhn.jameica.hbci.rmi.SepaLastschrift;
 import de.willuhn.jameica.hbci.rmi.SepaSammelLastschrift;
 import de.willuhn.jameica.hbci.rmi.SepaSammelUeberweisung;
@@ -128,16 +127,6 @@ public class HBCIContext
           return i18n.tr("{0}: ({1}) {2} {3} per {4} als SEPA-Sammelterminüberweisung absenden",k.getLongName(),r.getBezeichnung(),HBCI.DECIMALFORMAT.format(r.getSumme()),k.getWaehrung(),HBCI.DATEFORMAT.format(r.getTermin()));
         
         return i18n.tr("{0}: ({1}) {2} {3} als SEPA-Sammelüberweisung absenden",k.getLongName(),r.getBezeichnung(),HBCI.DECIMALFORMAT.format(r.getSumme()),k.getWaehrung());
-      }
-
-      if (object instanceof SepaTerminUeberweisung)
-      {
-        SepaTerminUeberweisung termin = (SepaTerminUeberweisung) object;
-        Konto k = termin.getKonto();
-        return i18n.tr("{0}: ({1}) {2} {3} per {4} an {5} ({6}) ueberweisen",
-            k.getLongName(), termin.getZweck(), HBCI.DECIMALFORMAT.format(termin.getBetrag()),
-            k.getWaehrung(), HBCI.DATEFORMAT.format(termin.getTermin()), termin.getGegenkontoName(),
-            HBCIProperties.formatIban(termin.getGegenkontoNummer()));
       }
 
       if (object instanceof SepaDauerauftrag)

@@ -89,35 +89,6 @@ public class HBCIUpdateProvider implements UpdateProvider
    */
   public File getUpdatePath() throws ApplicationException
   {
-    // Im Entwicklungsprojekt liegen die kompilierten Updates ausserhalb des Plugin-Verzeichnisses.
-    String path = System.getProperty("hibiscus.updates.path");
-    if (path != null && !path.isBlank())
-    {
-      File compiled = new File(path);
-      File sources = new File(this.manifest.getPluginDir(),"updates");
-      File[] updates = sources.listFiles((dir,name) -> name.matches("update[0-9]+\\.(java|sql)"));
-      File[] output = compiled.listFiles((dir,name) -> name.matches("update[0-9]+\\.(class|sql)"));
-      if (updates == null || output == null)
-        throw new ApplicationException(res.getI18N().tr("Die Hibiscus-Update-Verzeichnisse sind nicht lesbar"));
-
-      for (File update : updates)
-      {
-        String name = update.getName();
-        String target = name.endsWith(".java") ? name.substring(0,name.length() - 5) + ".class" : name;
-        if (!new File(compiled,target).isFile())
-          throw new ApplicationException(res.getI18N().tr("Kompiliertes Hibiscus-Update fehlt: {0}",target));
-      }
-
-      for (File update : output)
-      {
-        String name = update.getName();
-        String source = name.endsWith(".class") ? name.substring(0,name.length() - 6) + ".java" : name;
-        if (!new File(sources,source).isFile())
-          throw new ApplicationException(res.getI18N().tr("Veraltetes Hibiscus-Update: {0}. Bitte das Projekt neu erstellen.",name));
-      }
-      return compiled;
-    }
-
     // Ist das Unterverzeichnis "plugins" im Plugin
     return new File(manifest.getPluginDir(),"updates");
   }

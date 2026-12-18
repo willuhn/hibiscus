@@ -505,6 +505,29 @@ public class BPDUtil
       //
       //////////////////////////////////////////////////////////////////////////
 
+      // Nach Erweiterung des BPD-Filters fehlen in bereits frischen Caches
+      // gegebenenfalls noch die Parameter fuer Termin-Ueberweisungen.
+      if (prefix == Prefix.BPD && !expired && !newVersion)
+      {
+        for (String name : data.stringPropertyNames())
+        {
+          if (!name.endsWith(".SegHead.version") ||
+              !(name.contains(".TermUebSEPAListPar") || name.contains(".TermUebSEPAEditPar") || name.contains(".TermUebSEPADelPar")))
+            continue;
+
+          for (String customerId : HBCIProperties.getCustomerIDs(passport))
+          {
+            if (DBPropertyUtil.get(prefix,createScope(blz,customerId),null,name,null) == null)
+            {
+              expired = true;
+              break;
+            }
+          }
+          if (expired)
+            break;
+        }
+      }
+
       Logger.info(prefix + " cache update state [expired: " + expired + ", new version: " + newVersion + "]");
       if (!expired && !newVersion)
         return false;

@@ -35,9 +35,8 @@ import org.xml.sax.SAXParseException;
 import org.xml.sax.helpers.DefaultHandler;
 
 import de.willuhn.jameica.hbci.HBCI;
+import de.willuhn.jameica.hbci.rmi.AuslandsUeberweisung;
 import de.willuhn.jameica.hbci.rmi.Konto;
-import de.willuhn.jameica.hbci.rmi.SepaTerminUeberweisung;
-import de.willuhn.jameica.hbci.server.SepaTerminUeberweisungImpl;
 import de.willuhn.jameica.system.Application;
 import de.willuhn.logging.Logger;
 import de.willuhn.util.I18N;
@@ -124,20 +123,11 @@ final class SepaTerminPain
    * @param konto das Auftraggeberkonto.
    * @throws RemoteException bei einem Zugriffsfehler.
    */
-  static void read(String xml, SepaTerminUeberweisungImpl target, Konto konto) throws RemoteException
+  static void read(String xml, AuslandsUeberweisung target, Konto konto) throws RemoteException
   {
     String account = konto.getIban();
-    // Die angezeigten Vergleichswerte sind auch dann gueltig, wenn wir die
-    // XML-Zusatzdaten nicht auswerten koennen. Erst das frische Dokument vor
-    // dem Senden entscheidet ueber die sichere Ausfuehrbarkeit der Aktion.
-    target.setAttribute("srciban",account);
-    target.setAttribute("bank_orderid",target.getOrderID());
-    target.setAttribute("bank_iban",target.getGegenkontoNummer());
-    target.setAttribute("bank_bic",target.getGegenkontoBLZ());
-    target.setAttribute("bank_name",target.getGegenkontoName());
-    target.setAttribute("bank_betrag",Double.valueOf(target.getBetrag()));
-    target.setAttribute("bank_zweck",target.getZweck());
-    target.setAttribute("bank_termin",target.getTermin());
+    for (Map.Entry<String,String> value : displayed(target).entrySet())
+      target.setMeta("transfer.bank." + value.getKey(),value.getValue());
     final SepaTerminPain pain;
     try
     {
@@ -154,7 +144,6 @@ final class SepaTerminPain
     target.setPmtInfId(values.get("pmtinfid"));
     target.setEndtoEndId(values.get("endtoendid"));
     target.setPurposeCode(values.get("purposecode"));
-    target.setAttribute("srciban",text(pain.payment,"DbtrAcct/Id/IBAN"));
   }
 
   /**
@@ -164,15 +153,11 @@ final class SepaTerminPain
    * @return die beim Abruf gespeicherten Vergleichswerte.
    * @throws RemoteException bei einem Zugriffsfehler.
    */
-  static Map<String,String> baseline(SepaTerminUeberweisung order) throws RemoteException
+  static Map<String,String> baseline(AuslandsUeberweisung order) throws RemoteException
   {
     Map<String,String> values = new LinkedHashMap<String,String>();
-    values.put("name",(String)order.getAttribute("bank_name"));
-    values.put("iban",(String)order.getAttribute("bank_iban"));
-    values.put("bic",(String)order.getAttribute("bank_bic"));
-    values.put("usage",(String)order.getAttribute("bank_zweck"));
-    values.put("amount",amount((Number)order.getAttribute("bank_betrag")));
-    values.put("date",date((java.util.Date)order.getAttribute("bank_termin")));
+    for (String key : new String[] {"name", "iban", "bic", "usage", "amount", "date"})
+      values.put(key,order.getMeta("transfer.bank." + key,null));
     return values;
   }
 
@@ -182,7 +167,7 @@ final class SepaTerminPain
    * @return die Eingabewerte.
    * @throws RemoteException bei einem Zugriffsfehler.
    */
-  static Map<String,String> displayed(SepaTerminUeberweisung order) throws RemoteException
+  static Map<String,String> displayed(AuslandsUeberweisung order) throws RemoteException
   {
     Map<String,String> values = new LinkedHashMap<String,String>();
     values.put("name",order.getGegenkontoName());

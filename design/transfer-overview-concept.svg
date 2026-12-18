@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="1080" viewBox="0 0 1440 1080" role="img" aria-labelledby="title desc">
+  <title id="title">Konzept: gemeinsame Überweisungsliste</title>
+  <desc id="desc">Eine Liste für neue, lokal geplante, bankseitig terminierte und abgeschlossene Überweisungen mit klaren Statuskennzeichen.</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #263746; }
+      .small { font-size: 13px; }
+      .body { font-size: 15px; }
+      .muted { fill: #687987; }
+      .title { font-size: 26px; font-weight: 600; }
+      .section { font-size: 16px; font-weight: 600; }
+      .label { font-size: 12px; font-weight: 600; fill: #687987; }
+      .value { font-size: 14px; }
+      .line { stroke: #e1e7eb; stroke-width: 1; }
+      .chip { font-size: 12px; font-weight: 600; }
+    </style>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="10" flood-color="#22313d" flood-opacity=".12"/>
+    </filter>
+  </defs>
+  <rect width="1440" height="1080" fill="#e9eef2"/>
+  <rect x="34" y="24" width="1372" height="1032" rx="10" fill="#fff" filter="url(#shadow)"/>
+  <path d="M44 24h1352a10 10 0 0 1 10 10v50H34V34a10 10 0 0 1 10-10z" fill="#263e50"/>
+  <circle cx="60" cy="51" r="7" fill="#e46d63"/>
+  <circle cx="82" cy="51" r="7" fill="#e9bd57"/>
+  <circle cx="104" cy="51" r="7" fill="#65b987"/>
+  <text x="720" y="57" text-anchor="middle" fill="#eef4f7" font-size="14">Jameica · Hibiscus</text>
+  <rect x="34" y="84" width="1372" height="50" fill="#f7f9fa"/>
+  <text x="62" y="115" class="body muted">Datei</text>
+  <text x="115" y="115" class="body muted">Ansicht</text>
+  <text x="183" y="115" class="body muted">Konto</text>
+  <text x="243" y="115" class="body muted">Hilfe</text>
+  <text x="1355" y="115" text-anchor="end" class="small muted">Kontoübersicht</text>
+
+  <rect x="34" y="134" width="242" height="922" fill="#f5f7f8"/>
+  <text x="58" y="176" class="label">HIBISCUS</text>
+  <rect x="48" y="194" width="214" height="42" rx="6" fill="#e3edf3"/>
+  <rect x="48" y="194" width="4" height="42" rx="2" fill="#2d789b"/>
+  <text x="70" y="221" class="body" font-weight="600">Überweisungen</text>
+  <text x="68" y="267" class="body muted">Umsätze</text>
+  <text x="68" y="307" class="body muted">Daueraufträge</text>
+  <text x="68" y="347" class="body muted">Lastschriften</text>
+  <line x1="58" y1="374" x2="250" y2="374" class="line"/>
+  <text x="58" y="405" class="label">KONTO</text>
+  <text x="68" y="435" class="small">Girokonto · DE89 … 1234</text>
+  <text x="68" y="464" class="small muted">Geschäftskonto · DE12 … 9876</text>
+
+  <rect x="276" y="134" width="1130" height="922" fill="#fff"/>
+  <text x="314" y="178" class="small muted">Zahlungsverkehr  ›  Überweisungen</text>
+  <text x="314" y="220" class="title">Überweisungen</text>
+  <text x="314" y="247" class="small muted">Lokale Aufträge und bei der Bank vorgemerkte Terminüberweisungen an einem Ort.</text>
+  <rect x="1092" y="190" width="138" height="42" rx="5" fill="#2e7898"/>
+  <text x="1161" y="216" text-anchor="middle" fill="#fff" class="body" font-weight="600">＋ Neue Überweisung</text>
+  <rect x="1240" y="190" width="140" height="42" rx="5" fill="#fff" stroke="#9eafb9"/>
+  <path d="M1260 211a8 8 0 1 1 2 5" fill="none" stroke="#426174" stroke-width="1.8"/>
+  <path d="M1257 209v7h7" fill="none" stroke="#426174" stroke-width="1.8"/>
+  <text x="1310" y="216" text-anchor="middle" class="small" font-weight="600">Bankbestand abrufen</text>
+
+  <rect x="314" y="274" width="1054" height="46" rx="5" fill="#f4f7f8"/>
+  <rect x="314" y="274" width="150" height="46" rx="5" fill="#fff" stroke="#d4dfe5"/>
+  <text x="389" y="303" text-anchor="middle" class="small" font-weight="600">Alle <tspan fill="#687987">(14)</tspan></text>
+  <text x="493" y="303" class="small muted">Offen lokal <tspan fill="#687987">(4)</tspan></text>
+  <text x="631" y="303" class="small muted">Bei der Bank <tspan fill="#687987">(3)</tspan></text>
+  <text x="782" y="303" class="small muted">Abgeschlossen <tspan fill="#687987">(7)</tspan></text>
+
+  <rect x="314" y="338" width="1054" height="64" rx="5" fill="#f8fafb" stroke="#e1e7eb"/>
+  <text x="332" y="363" class="label">KONTO</text>
+  <text x="332" y="386" class="body">Alle Konten  ▾</text>
+  <line x1="525" y1="350" x2="525" y2="390" class="line"/>
+  <text x="548" y="363" class="label">ZEITRAUM</text>
+  <text x="548" y="386" class="body">01.12.2026  —  31.12.2026  ▾</text>
+  <line x1="855" y1="350" x2="855" y2="390" class="line"/>
+  <text x="878" y="363" class="label">SUCHE</text>
+  <text x="878" y="386" class="body muted">⌕  Empfänger, IBAN oder Zweck</text>
+
+  <rect x="314" y="418" width="1054" height="46" rx="5" fill="#eef6f8" stroke="#d9e8ed"/>
+  <circle cx="337" cy="441" r="7" fill="#48a17a"/>
+  <text x="355" y="446" class="small">Bankbestand zuletzt abgerufen: heute, 09:42</text>
+  <text x="1348" y="446" text-anchor="end" class="small muted">Bankseitige Aufträge werden vor Änderungen erneut geprüft.</text>
+
+  <rect x="314" y="480" width="1054" height="42" fill="#f5f7f8"/>
+  <text x="334" y="507" class="label">EMPFÄNGER / VERWENDUNGSZWECK</text>
+  <text x="684" y="507" class="label">AUFTRAGSART</text>
+  <text x="845" y="507" class="label">AUSFÜHRUNG</text>
+  <text x="1016" y="507" class="label">KONTO</text>
+  <text x="1192" y="507" text-anchor="end" class="label">BETRAG</text>
+  <text x="1212" y="507" class="label">STATUS</text>
+  <line x1="314" y1="522" x2="1368" y2="522" class="line"/>
+
+  <rect x="314" y="523" width="1054" height="83" fill="#fff"/>
+  <text x="334" y="553" class="body" font-weight="600">Stadtwerke Musterstadt</text>
+  <text x="334" y="578" class="small muted">Abschlag Dezember · DE44 … 3900</text>
+  <text x="684" y="560" class="small">SEPA-Überweisung</text>
+  <text x="845" y="560" class="small">18.12.2026</text>
+  <text x="1016" y="560" class="small">Girokonto</text>
+  <text x="1192" y="560" text-anchor="end" class="body">−128,40 €</text>
+  <rect x="1212" y="541" width="130" height="25" rx="12" fill="#fff4dd"/>
+  <circle cx="1227" cy="553" r="4" fill="#c89121"/>
+  <text x="1238" y="557" class="chip" fill="#806019">Offen · lokal</text>
+  <text x="334" y="596" class="small" fill="#8a6b26">Erinnerung: monatlich am 18.</text>
+  <line x1="314" y1="606" x2="1368" y2="606" class="line"/>
+
+  <rect x="314" y="607" width="1054" height="83" fill="#eef6fa"/>
+  <rect x="314" y="607" width="4" height="83" fill="#2e7898"/>
+  <text x="334" y="637" class="body" font-weight="600">Mara Beispiel</text>
+  <text x="334" y="662" class="small muted">Miete Dezember · DE89 … 5678</text>
+  <text x="684" y="644" class="small">SEPA-Termin</text>
+  <text x="845" y="644" class="small">20.12.2026</text>
+  <text x="1016" y="644" class="small">Girokonto</text>
+  <text x="1192" y="644" text-anchor="end" class="body">−950,00 €</text>
+  <rect x="1212" y="625" width="130" height="25" rx="12" fill="#e4f2eb"/>
+  <circle cx="1227" cy="637" r="4" fill="#398964"/>
+  <text x="1238" y="641" class="chip" fill="#286849">Bei der Bank</text>
+  <text x="334" y="680" class="small" fill="#397b99">Bankauftrag · Änderungen nur nach frischem Abruf</text>
+  <line x1="314" y1="690" x2="1368" y2="690" class="line"/>
+
+  <rect x="314" y="691" width="1054" height="83" fill="#fff"/>
+  <text x="334" y="721" class="body" font-weight="600">Max Mustermann</text>
+  <text x="334" y="746" class="small muted">Rechnung 2026-431 · DE11 … 4422</text>
+  <text x="684" y="728" class="small">SEPA-Überweisung</text>
+  <text x="845" y="728" class="small">—</text>
+  <text x="1016" y="728" class="small">Girokonto</text>
+  <text x="1192" y="728" text-anchor="end" class="body">−76,50 €</text>
+  <rect x="1212" y="709" width="130" height="25" rx="12" fill="#edf0f3"/>
+  <circle cx="1227" cy="721" r="4" fill="#82919b"/>
+  <text x="1238" y="725" class="chip" fill="#53636e">Entwurf</text>
+  <line x1="314" y1="774" x2="1368" y2="774" class="line"/>
+
+  <rect x="314" y="775" width="1054" height="83" fill="#fff"/>
+  <text x="334" y="805" class="body" font-weight="600">Telekom Deutschland</text>
+  <text x="334" y="830" class="small muted">Kundennummer 12345 · DE71 … 8120</text>
+  <text x="684" y="812" class="small">SEPA-Überweisung</text>
+  <text x="845" y="812" class="small">15.12.2026</text>
+  <text x="1016" y="812" class="small">Girokonto</text>
+  <text x="1192" y="812" text-anchor="end" class="body">−54,95 €</text>
+  <rect x="1212" y="793" width="130" height="25" rx="12" fill="#e9edf0"/>
+  <circle cx="1227" cy="805" r="4" fill="#86949d"/>
+  <text x="1238" y="809" class="chip" fill="#53636e">Abgeschlossen</text>
+  <line x1="314" y1="858" x2="1368" y2="858" class="line"/>
+
+  <rect x="314" y="859" width="1054" height="83" fill="#fff"/>
+  <text x="334" y="889" class="body" font-weight="600">Versicherung Beispiel AG</text>
+  <text x="334" y="914" class="small muted">Beitrag · DE92 … 0012</text>
+  <text x="684" y="896" class="small">SEPA-Termin</text>
+  <text x="845" y="896" class="small">02.01.2027</text>
+  <text x="1016" y="896" class="small">Geschäftskonto</text>
+  <text x="1192" y="896" text-anchor="end" class="body">−212,00 €</text>
+  <rect x="1212" y="877" width="130" height="25" rx="12" fill="#e4f2eb"/>
+  <circle cx="1227" cy="889" r="4" fill="#398964"/>
+  <text x="1238" y="893" class="chip" fill="#286849">Bei der Bank</text>
+  <line x1="314" y1="942" x2="1368" y2="942" class="line"/>
+
+  <text x="314" y="980" class="small muted">14 Aufträge</text>
+  <text x="1368" y="980" text-anchor="end" class="small muted">Bankseitige Termine sind keine lokalen Erinnerungsaufträge.</text>
+</svg>

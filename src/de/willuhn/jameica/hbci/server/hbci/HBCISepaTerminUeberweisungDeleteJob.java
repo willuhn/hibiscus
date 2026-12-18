@@ -4,7 +4,7 @@ import java.rmi.RemoteException;
 
 import de.willuhn.jameica.hbci.messaging.ObjectChangedMessage;
 import de.willuhn.jameica.hbci.messaging.ObjectDeletedMessage;
-import de.willuhn.jameica.hbci.rmi.SepaTerminUeberweisung;
+import de.willuhn.jameica.hbci.rmi.AuslandsUeberweisung;
 import de.willuhn.jameica.system.Application;
 import de.willuhn.util.ApplicationException;
 
@@ -19,7 +19,7 @@ public class HBCISepaTerminUeberweisungDeleteJob extends AbstractHBCISepaTerminU
    * @throws RemoteException
    * @throws ApplicationException
    */
-  public HBCISepaTerminUeberweisungDeleteJob(SepaTerminUeberweisung auftrag) throws RemoteException, ApplicationException
+  public HBCISepaTerminUeberweisungDeleteJob(AuslandsUeberweisung auftrag) throws RemoteException, ApplicationException
   {
     super(auftrag,true);
   }

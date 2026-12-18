@@ -60,6 +60,23 @@ public class AuslandsUeberweisungNew extends AbstractView
     Container cl = new SimpleContainer(getParent());
     cl.addHeadline(i18n.tr("Konto"));
 		cl.addInput(control.getKontoAuswahl());
+    final boolean bankauftrag = transfer.getOrderID() != null || transfer.getMeta("transfer.bank.anonymous",null) != null
+        || (Boolean.parseBoolean(transfer.getMeta("transfer.bank.submitted",null)) &&
+            !Boolean.parseBoolean(transfer.getMeta("transfer.bank.missing",null)));
+    final boolean readOnly = transfer.ausgefuehrt() && !transfer.canChange();
+    if (bankauftrag)
+    {
+      if (transfer.getOrderID() == null)
+        cl.addText(i18n.tr("Bankauftrag ohne eindeutige Auftragsnummer. Bitte den Bankbestand pr\u00fcfen; eine Bankbearbeitung ist hier nicht m\u00f6glich."),true);
+      else
+      {
+        cl.addText(i18n.tr("Bei der Bank vorgemerkt. Vor \u00c4nderung oder L\u00f6schung wird der Bankauftrag erneut abgerufen."),true);
+        cl.addText(i18n.tr("Bankauftragsnummer: {0}",transfer.getOrderID()),false);
+        cl.addText(i18n.tr("Bank erlaubt: \u00c4ndern {0}, L\u00f6schen {1}",
+            transfer.canChange() ? i18n.tr("ja") : i18n.tr("nein"),
+            transfer.canDelete() ? i18n.tr("ja") : i18n.tr("nein")),false);
+      }
+    }
 		
     ColumnLayout cols = new ColumnLayout(getParent(),2);
 		
@@ -80,15 +97,14 @@ public class AuslandsUeberweisungNew extends AbstractView
     // Rechte Seite
     {
       Container container = new SimpleContainer(cols.getComposite());
+      container.addHeadline(i18n.tr("Auftrag und Termin"));
+      container.addInput(control.getTyp());
+      container.addLabelPair("",control.getSaveTyp());
+      container.addInput(control.getTermin());
       container.addHeadline(i18n.tr("SEPA"));
       container.addInput(control.getEndToEndId());
       container.addInput(control.getPmtInfId());
       container.addInput(control.getPurposeCode());
-      container.addHeadline(i18n.tr("Sonstige Informationen"));
-      container.addInput(control.getTyp());
-      
-      container.addLabelPair("",control.getSaveTyp());
-      container.addInput(control.getTermin());
     }
 
     Container container = new SimpleContainer(getParent());
@@ -103,25 +119,25 @@ public class AuslandsUeberweisungNew extends AbstractView
     buttonArea.addButton(i18n.tr("Duplizieren..."), new Action() {
       public void handleAction(Object context) throws ApplicationException
       {
-        if (control.handleStore()) // BUGZILLA 1181
+        if (readOnly || control.handleStore()) // BUGZILLA 1181
           new Duplicate().handleAction(transfer);
       }
     },null,false,"edit-copy.png");
 
-    Button execute = new Button(i18n.tr("Jetzt ausführen..."), new Action() {
+    Button execute = new Button(bankauftrag ? i18n.tr("Jetzt aktualisieren...") : i18n.tr("Jetzt ausfï¿½hren..."), new Action() {
       public void handleAction(Object context) throws ApplicationException {
 				if (control.handleStore())
   				new AuslandsUeberweisungExecute().handleAction(transfer);
       }
     },null,false,"emblem-important.png");
-    execute.setEnabled(!transfer.ausgefuehrt());
+    execute.setEnabled(!transfer.ausgefuehrt() || transfer.canChange());
     
     Button store = new Button(i18n.tr("&Speichern"), new Action() {
       public void handleAction(Object context) throws ApplicationException {
       	control.handleStore();
       }
     },null,!transfer.ausgefuehrt(),"document-save.png");
-    store.setEnabled(!transfer.ausgefuehrt());
+    store.setEnabled(!transfer.ausgefuehrt() || transfer.canChange());
     
     buttonArea.addButton(execute);
     buttonArea.addButton(store);

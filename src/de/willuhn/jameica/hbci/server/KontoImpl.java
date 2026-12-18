@@ -29,7 +29,6 @@ import de.willuhn.jameica.hbci.rmi.Protokoll;
 import de.willuhn.jameica.hbci.rmi.SammelLastschrift;
 import de.willuhn.jameica.hbci.rmi.SammelUeberweisung;
 import de.willuhn.jameica.hbci.rmi.SepaDauerauftrag;
-import de.willuhn.jameica.hbci.rmi.SepaTerminUeberweisung;
 import de.willuhn.jameica.hbci.rmi.SepaLastschrift;
 import de.willuhn.jameica.hbci.rmi.SepaSammelLastschrift;
 import de.willuhn.jameica.hbci.rmi.SepaSammelUeberweisung;
@@ -306,15 +305,6 @@ public class KontoImpl extends AbstractHibiscusDBObject implements Konto
       {
         sda = (SepaDauerauftrag) list.next();
         sda.delete();
-      }
-
-      // dann die SEPA-Termin-Ueberweisungen
-      list = getSepaTerminUeberweisungen();
-      SepaTerminUeberweisung stu = null;
-      while (list.hasNext())
-      {
-        stu = (SepaTerminUeberweisung) list.next();
-        stu.delete();
       }
       
       // noch die Lastschriften
@@ -613,16 +603,6 @@ public class KontoImpl extends AbstractHibiscusDBObject implements Konto
   public DBIterator getSepaDauerauftraege() throws RemoteException
   {
     DBIterator list = getService().createList(SepaDauerauftrag.class);
-    list.addFilter("konto_id = " + getID());
-    return list;
-  }
-
-  /**
-   * @see de.willuhn.jameica.hbci.rmi.Konto#getSepaTerminUeberweisungen()
-   */
-  public DBIterator getSepaTerminUeberweisungen() throws RemoteException
-  {
-    DBIterator list = getService().createList(SepaTerminUeberweisung.class);
     list.addFilter("konto_id = " + getID());
     return list;
   }
