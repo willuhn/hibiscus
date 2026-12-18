@@ -49,6 +49,7 @@ import de.willuhn.util.I18N;
  */
 final class SepaTerminPain
 {
+  private static final int MAX_STORED_USAGE_LENGTH = 140;
   private static final I18N i18n = Application.getPluginLoader().getPlugin(HBCI.class).getResources().getI18N();
 
   private final Document document;
@@ -643,7 +644,18 @@ final class SepaTerminPain
           Objects.equals(parent.getNamespaceURI(),node.getNamespaceURI()))
         texts.add(node.getTextContent());
     }
-    return StringUtil.join(texts,System.getProperty("line.separator"));
+    return limitUsage(StringUtil.join(texts,System.getProperty("line.separator")));
+  }
+
+  /**
+   * Begrenzt den angezeigten Verwendungszweck auf die Spaltenlaenge.
+   * @param usage der zusammengefasste Verwendungszweck.
+   * @return der gespeicherte Verwendungszweck.
+   */
+  static String limitUsage(String usage)
+  {
+    return usage != null && usage.length() > MAX_STORED_USAGE_LENGTH ?
+        usage.substring(0,MAX_STORED_USAGE_LENGTH) : usage;
   }
 
   /**

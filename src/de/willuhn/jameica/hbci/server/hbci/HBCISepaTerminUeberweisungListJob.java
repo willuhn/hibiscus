@@ -170,7 +170,7 @@ public class HBCISepaTerminUeberweisungListJob extends AbstractHBCIJob
       local.setGegenkontoName(entry.other.name);
       local.setBetrag(entry.value.getBigDecimalValue().doubleValue());
       local.setTermin(entry.date);
-      local.setZweck(entry.usage.length == 0 ? null : entry.usage[0]);
+      local.setZweck(SepaTerminPain.limitUsage(entry.usage.length == 0 ? null : entry.usage[0]));
       local.setZweck2(null);
       local.setWeitereVerwendungszwecke(null);
       local.setChangable(entry.can_change);
