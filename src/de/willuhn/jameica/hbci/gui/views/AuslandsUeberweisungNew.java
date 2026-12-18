@@ -137,7 +137,7 @@ public class AuslandsUeberweisungNew extends AbstractView
       	control.handleStore();
       }
     },null,!transfer.ausgefuehrt(),"document-save.png");
-    store.setEnabled(!transfer.ausgefuehrt() || transfer.canChange());
+    store.setEnabled(!bankauftrag && !transfer.ausgefuehrt());
     
     buttonArea.addButton(execute);
     buttonArea.addButton(store);
