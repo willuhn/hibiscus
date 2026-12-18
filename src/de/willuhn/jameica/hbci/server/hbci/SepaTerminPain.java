@@ -154,13 +154,7 @@ final class SepaTerminPain
     target.setPmtInfId(values.get("pmtinfid"));
     target.setEndtoEndId(values.get("endtoendid"));
     target.setPurposeCode(values.get("purposecode"));
-    target.setAttribute("sepaid",text(pain.header,"MsgId"));
-    target.setAttribute("srcname",text(pain.payment,"Dbtr/Nm"));
     target.setAttribute("srciban",text(pain.payment,"DbtrAcct/Id/IBAN"));
-    target.setAttribute("srcbic",pain.bic(pain.payment,"DbtrAgt"));
-    target.setAttribute("bank_endtoendid",target.getEndtoEndId());
-    target.setAttribute("bank_pmtinfid",target.getPmtInfId());
-    target.setAttribute("bank_purposecode",target.getPurposeCode());
   }
 
   /**

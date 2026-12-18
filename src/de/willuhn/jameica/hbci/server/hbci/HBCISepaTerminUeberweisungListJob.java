@@ -211,9 +211,8 @@ public class HBCISepaTerminUeberweisungListJob extends AbstractHBCIJob
           local.setEndtoEndId(remote.getEndtoEndId());
           local.setPmtInfId(remote.getPmtInfId());
           local.setPurposeCode(remote.getPurposeCode());
-          for (String key : new String[] {"sepaid", "srcname", "srciban", "srcbic",
-              "bank_orderid", "bank_iban", "bank_bic", "bank_name", "bank_betrag",
-              "bank_zweck", "bank_termin", "bank_endtoendid", "bank_pmtinfid", "bank_purposecode"})
+          for (String key : new String[] {"srciban", "bank_orderid", "bank_iban", "bank_bic",
+              "bank_name", "bank_betrag", "bank_zweck", "bank_termin"})
             local.setAttribute(key,remote.getAttribute(key));
           changed.add(local);
         }

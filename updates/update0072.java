@@ -43,10 +43,7 @@ public class update0072 extends AbstractUpdate
         ", endtoendid varchar(35)" +
         ", pmtinfid varchar(35)" +
         ", purposecode varchar(10)" +
-        ", sepaid varchar(35)" +
-        ", srcname varchar(140)" +
         ", srciban varchar(40)" +
-        ", srcbic varchar(15)" +
         ", canchange integer" +
         ", candelete integer" +
         ", uncertain integer" +
@@ -58,9 +55,6 @@ public class update0072 extends AbstractUpdate
         ", bank_betrag double precision" +
         ", bank_zweck varchar(140)" +
         ", bank_termin date" +
-        ", bank_endtoendid varchar(35)" +
-        ", bank_pmtinfid varchar(35)" +
-        ", bank_purposecode varchar(10)" +
         ", FOREIGN KEY (konto_id) REFERENCES konto(id));",
         "CREATE INDEX idx_sepatermin_konto ON sepaterminueberweisung(konto_id);"
     );

@@ -375,13 +375,9 @@ CREATE TABLE sepaterminueberweisung (
      , endtoendid VARCHAR(35)
      , pmtinfid VARCHAR(35)
      , purposecode VARCHAR(10)
-     , sepaid VARCHAR(35)
-     , srcname VARCHAR(140)
      , srciban VARCHAR(40)
-     , srcbic VARCHAR(15)
      , canchange integer
      , candelete integer
-     , complete integer
      , uncertain integer
      , bank_record integer DEFAULT 0
      , bank_orderid VARCHAR(100)
@@ -391,9 +387,6 @@ CREATE TABLE sepaterminueberweisung (
      , bank_betrag DOUBLE PRECISION
      , bank_zweck VARCHAR(140)
      , bank_termin DATE
-     , bank_endtoendid VARCHAR(35)
-     , bank_pmtinfid VARCHAR(35)
-     , bank_purposecode VARCHAR(10)
      , FOREIGN KEY (konto_id) REFERENCES konto(id)
 ) ENGINE=InnoDB;
 CREATE INDEX idx_sepatermin_konto ON sepaterminueberweisung(konto_id);
