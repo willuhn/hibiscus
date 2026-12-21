@@ -80,7 +80,17 @@ public class BPDUtil
     /**
      * Query fuer den Abruf von Kreditkartenumsaetzen per DKKKU.
      */
-    KreditkartenUmsatz("KreditkartenUmsatz","DKKKU")
+    KreditkartenUmsatzDK("KreditkartenUmsatzDK","DKKKU"),
+
+    /**
+     * Query fuer den Abruf von Kreditkartenumsaetzen per HKKKU (FinTS G112).
+     */
+    KreditkartenUmsatzHK("KreditkartenUmsatzHK","HKKKU"),
+
+    /**
+     * Query fuer den Abruf des Kreditkartensaldos per HKKKS (FinTS G112).
+     */
+    KreditkartenSaldoHK("KreditkartenSaldoHK","HKKKS")
     
     ;
     
