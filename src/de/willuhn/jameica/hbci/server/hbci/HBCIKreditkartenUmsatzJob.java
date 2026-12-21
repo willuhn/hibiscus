@@ -14,12 +14,17 @@ import java.rmi.RemoteException;
 import java.sql.Date;
 import java.time.LocalDate;
 
+import de.willuhn.datasource.rmi.DBIterator;
+import de.willuhn.jameica.hbci.HBCI;
 import de.willuhn.jameica.hbci.HBCIProperties;
 import de.willuhn.jameica.hbci.rmi.Konto;
 import de.willuhn.jameica.hbci.rmi.KontoType;
+import de.willuhn.jameica.hbci.rmi.Umsatz;
 import de.willuhn.jameica.hbci.server.BPDUtil;
 import de.willuhn.jameica.hbci.server.BPDUtil.Query;
 import de.willuhn.jameica.hbci.server.BPDUtil.Support;
+import de.willuhn.jameica.system.Application;
+import de.willuhn.logging.Logger;
 import de.willuhn.util.ApplicationException;
 import de.willuhn.util.TypedProperties;
 
@@ -79,10 +84,21 @@ public class HBCIKreditkartenUmsatzJob extends HBCIUmsatzJob
     if (cardSubNumber != null && !cardSubNumber.isBlank())
       setJobParam("cardsubnumber",cardSubNumber);
 
-    LocalDate effectiveFrom = null;
-    java.util.Date saldoDate = konto.getSaldoDatum();
-    if (saldoDate != null)
-      effectiveFrom = new Date(saldoDate.getTime()).toLocalDate();
+    // Ab der letzten gespeicherten Buchung statt ab dem Saldodatum: Der
+    // Kartensaldo kommt per HKKKS separat, sein Datum sagt nichts darueber,
+    // bis wann die Umsaetze vorliegen. Ohne Buchung der ganze Zeitraum.
+    LocalDate effectiveFrom = getLastBooking(konto);
+    if (effectiveFrom != null)
+    {
+      // Wie in HBCIUmsatzJob. Kartenumsaetze werden oft erst Tage spaeter
+      // mit aelterem Buchungsdatum geliefert, dafuer z.B. -7.
+      int offset = Application.getPluginLoader().getPlugin(HBCI.class).getResources().getSettings().getInt("umsatz.startdate.offset",0);
+      if (offset != 0)
+      {
+        Logger.info("using custom offset for startdate: " + offset);
+        effectiveFrom = effectiveFrom.plusDays(offset);
+      }
+    }
 
     int days = timeRange > 0 ? timeRange : HBCIProperties.UMSATZ_DEFAULT_DAYS;
     LocalDate earliest = today.minusDays(days);
@@ -90,6 +106,7 @@ public class HBCIKreditkartenUmsatzJob extends HBCIUmsatzJob
       effectiveFrom = earliest;
     if (effectiveFrom.isAfter(today))
       effectiveFrom = today;
+    Logger.info("credit card startdate: " + effectiveFrom);
 
     // DKKKU uses these fields in the actual bank request. Filtering the
     // Hibiscus database after the request would not trigger a backfill.
@@ -97,6 +114,24 @@ public class HBCIKreditkartenUmsatzJob extends HBCIUmsatzJob
     setJobParam("enddate",Date.valueOf(today));
     if (canMaxEntries)
       setJobParam("maxentries",DEFAULT_MAX_ENTRIES);
+  }
+
+  /**
+   * Liefert das Datum der neuesten gebuchten (nicht vorgemerkten) Buchung.
+   * @param konto das Konto.
+   * @return das Datum oder NULL, wenn es noch keine gibt.
+   * @throws RemoteException
+   */
+  private static LocalDate getLastBooking(Konto konto) throws RemoteException
+  {
+    DBIterator<Umsatz> it = konto.getUmsaetze(); // neueste zuerst
+    while (it.hasNext())
+    {
+      Umsatz u = it.next();
+      if (!u.hasFlag(Umsatz.FLAG_NOTBOOKED) && u.getDatum() != null)
+        return new Date(u.getDatum().getTime()).toLocalDate();
+    }
+    return null;
   }
 
   /**
