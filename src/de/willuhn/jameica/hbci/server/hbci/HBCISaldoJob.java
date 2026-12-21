@@ -21,6 +21,7 @@ import de.willuhn.jameica.hbci.messaging.SaldoMessage;
 import de.willuhn.jameica.hbci.rmi.HibiscusDBObject;
 import de.willuhn.jameica.hbci.rmi.Konto;
 import de.willuhn.jameica.hbci.rmi.Protokoll;
+import de.willuhn.jameica.hbci.server.BPDUtil.Query;
 import de.willuhn.jameica.hbci.server.Converter;
 import de.willuhn.jameica.system.Application;
 import de.willuhn.logging.Logger;
@@ -32,29 +33,17 @@ import de.willuhn.util.ApplicationException;
 public class HBCISaldoJob extends AbstractHBCIJob {
 
 	private Konto konto = null;
-  private boolean g112 = false;
+  private boolean hkkks = false;
 
   /**
 	 * ct.
+   * Fuer Kreditkartenkonten wird HKKKS (FinTS G112) verwendet, wenn die Bank es anbietet.
    * @param konto konto, fuer das der Saldo ermittelt werden soll.
    * @throws ApplicationException
    * @throws RemoteException
    */
   public HBCISaldoJob(Konto konto) throws ApplicationException, RemoteException
 	{
-    this(konto,false);
-  }
-
-  /**
-   * ct.
-   * @param konto konto, fuer das der Saldo ermittelt werden soll.
-   * @param g112 true fuer den Kreditkartensaldo per HKKKS (FinTS G112).
-   * @throws ApplicationException
-   * @throws RemoteException
-   */
-  public HBCISaldoJob(Konto konto, boolean g112) throws ApplicationException, RemoteException
-	{
-    this.g112 = g112;
 		try
 		{
 			if (konto == null)
@@ -70,7 +59,8 @@ public class HBCISaldoJob extends AbstractHBCIJob {
         konto.setWaehrung(HBCIProperties.CURRENCY_DEFAULT_DE);
 			
 			setJobParam("my",Converter.HibiscusKonto2HBCIKonto(konto));
-      if (g112)
+      this.hkkks = HBCIKreditkartenUmsatzJob.getCardSupport(konto,Query.KreditkartenSaldoHK) != null;
+      if (this.hkkks)
       {
         setJobParam("cardnumber",konto.getKontonummer());
         String sub = konto.getUnterkonto();
@@ -103,7 +93,7 @@ public class HBCISaldoJob extends AbstractHBCIJob {
    */
   public String getIdentifier()
   {
-    return g112 ? "KreditkartenSaldoHK" : "SaldoReq";
+    return hkkks ? "KreditkartenSaldoHK" : "SaldoReq";
   }
 
   /**

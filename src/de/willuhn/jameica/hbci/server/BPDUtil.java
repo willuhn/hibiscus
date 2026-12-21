@@ -13,9 +13,6 @@ package de.willuhn.jameica.hbci.server;
 import java.rmi.RemoteException;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Properties;
 import java.util.Set;
@@ -227,8 +224,7 @@ public class BPDUtil
       support.konto = konto;
       support.query = query;
 
-      final String scope = getScope(konto);
-      support.maxVersion = getMaxVersion(scope,query);
+      support.maxVersion = getMaxVersion(konto,query);
       
       // Wenn keine maxVersion ermittelbar ist, dann wird der Job per BPD gar nicht
       // unterstuetzt. Die restlichen Abfragen koennen wir uns dann schenken.
@@ -239,10 +235,10 @@ public class BPDUtil
       support.bpdSupport = true;
 
       // Die BPD selbst ermitteln
-      support.bpd = getBPD(scope,query,support.maxVersion);
+      support.bpd = getBPD(konto,query,support.maxVersion);
       
       // Support laut UPD pruefen
-      support.updSupport = getUPDSupport(konto,scope,query);
+      support.updSupport = getUPDSupport(konto,query);
       
       return support;
     }
@@ -255,17 +251,17 @@ public class BPDUtil
   
   /**
    * Liefert die hoechste verfuegbare Version des Geschaeftsvorfalls.
-   * @param scope der Scope aus BLZ und Kundennummer.
+   * @param k das Konto.
    * @param query die Abfrage.
    * @return die Versionsnummer oder NULL, wenn der Geschaeftsvorfall fuer das Konto nicht unterstuetzt wird.
    * @throws RemoteException
    */
-  private static Integer getMaxVersion(final String scope, final Query query) throws RemoteException
+  private static Integer getMaxVersion(final Konto k, final Query query) throws RemoteException
   {
     final HBCIDBService service = Settings.getDBService();
     
     // Wir haengen noch unseren Prefix mit BPD und BLZ/Kundennummer vorn dran. Das wurde vom Callback so erfasst
-    final String prefix = Prefix.BPD.value() + DBPropertyUtil.SEP + scope + DBPropertyUtil.SEP;
+    final String prefix = Prefix.BPD.value() + DBPropertyUtil.SEP + createScope(k.getBLZ(),k.getKundennummer()) + DBPropertyUtil.SEP;
     
     // Wir ermitteln die hoechste Segment-Version des Geschaeftsvorfalls
     final String q = prefix + "Params%." + query.query + "Par%.SegHead.version";
@@ -289,12 +285,11 @@ public class BPDUtil
   /**
    * Liefert true, wenn der Geschaeftsvorfall gemaess UPD unterstuetzt wird.
    * @param k das Konto.
-   * @param scope der Scope aus BLZ und Kundennummer.
    * @param query die Abfrage.
    * @return true, wenn der Geschaeftsvorfall gemaess UPD unterstuetzt wird.
    * @throws RemoteException
    */
-  private static boolean getUPDSupport(final Konto k, final String scope, final Query query) throws RemoteException
+  private static boolean getUPDSupport(final Konto k, final Query query) throws RemoteException
   {
     // Bei den UPD haben wir die Liste der unterstuetzten Geschaeftsvorfaelle konkret fuer die einzelnen Konten
     // Daher koennen wir hier auch nach der Kontonummer/Kundennummer und IBAN suchen.
@@ -303,7 +298,7 @@ public class BPDUtil
     final HBCIDBService service = Settings.getDBService();
 
     // Checken, ob wir fuer die UPD ueberhaupt eine Aussage treffen koennen
-    final String prefix = Prefix.UPD.value() + DBPropertyUtil.SEP + scope + DBPropertyUtil.SEP;
+    final String prefix = Prefix.UPD.value() + DBPropertyUtil.SEP + createScope(k.getBLZ(),k.getKundennummer()) + DBPropertyUtil.SEP;
 
     {
       final String q = prefix + "UPA.usage";
@@ -388,19 +383,19 @@ public class BPDUtil
 
   /**
    * Liefert die BPD fuer das Konto und den angegebenen Suchfilter.
-   * @param scope der Scope aus BLZ und Kundennummer.
+   * @param k das Konto.
    * @param query die Abfrage.
    * @param version die Segment-Version des Geschaeftsvorfalls.
    * @return Liste der Properties mit den BPD-Parametern.
    * Die Funktion liefert nie NULL sondern hoechstens leere Properties.
    * @throws RemoteException
    */
-  private static TypedProperties getBPD(final String scope, final Query query, final Integer version) throws RemoteException
+  private static TypedProperties getBPD(final Konto k, final Query query, final Integer version) throws RemoteException
   {
     final HBCIDBService service = Settings.getDBService();
 
     // Wir haengen noch unseren Prefix mit BPD und BLZ/Kundennummer vorn dran. Das wurde vom Callback so erfasst
-    final String prefix = Prefix.BPD.value() + DBPropertyUtil.SEP + scope + DBPropertyUtil.SEP;
+    final String prefix = Prefix.BPD.value() + DBPropertyUtil.SEP + createScope(k.getBLZ(),k.getKundennummer()) + DBPropertyUtil.SEP;
     
     final TypedProperties props = new HBCITypedProperties();
     final String q = prefix + "Params%." + query.query + "Par" + (version != null ? version : "%") + ".Par" + query.query + "%";
@@ -645,70 +640,6 @@ public class BPDUtil
     }
   }
   
-  /**
-   * Ermittelt den Scope der BPD/UPD fuer das Konto.
-   * Normalerweise sind das BLZ und Kundennummer des Kontos. Kreditkartenkonten tragen
-   * jedoch u.U. die BLZ aus der Kontoverbindung der UPD, waehrend BPD und UPD unter der
-   * BLZ des Bankzugangs gespeichert sind. Liegt unter der eigenen BLZ kein Cache, wird
-   * der Scope ueber das KInfo-Segment der UPD mit Kontonummer und BLZ des Kontos gesucht.
-   * @param k das Konto.
-   * @return der Scope.
-   * @throws RemoteException
-   */
-  private static String getScope(final Konto k) throws RemoteException
-  {
-    final String scope = createScope(k.getBLZ(),k.getKundennummer());
-    if (DBPropertyUtil.get(Prefix.BPD,scope,null,DBPropertyUtil.KEY_CACHE_UPDATE,null) != null)
-      return scope;
-
-    final String number = k.getKontonummer();
-    if (number == null || number.isBlank())
-      return scope;
-
-    // Alle KInfo-Eintraege dieser Kundennummer: "upd.<blz>.<kd>.KInfo_<n>.<feld>"
-    final String upd = Prefix.UPD.value() + DBPropertyUtil.SEP;
-    final String q = upd + "%" + DBPropertyUtil.SEP + k.getKundennummer().trim() + DBPropertyUtil.SEP + "KInfo%";
-    final Map<String,String> kinfo = new HashMap<String,String>();
-    Settings.getDBService().execute("select name,content from property where name like ?",new String[] {q},new ResultSetExtractor()
-    {
-      public Object extract(ResultSet rs) throws RemoteException, SQLException
-      {
-        while (rs.next())
-          kinfo.put(rs.getString(1),rs.getString(2));
-        return null;
-      }
-    });
-
-    final String found = findScope(kinfo,number,k.getUnterkonto(),k.getBLZ());
-    return found != null ? found : scope;
-  }
-
-  /**
-   * Sucht in den KInfo-Eintraegen der UPD das Konto mit Kontonummer, Unterkonto und BLZ.
-   * @param kinfo UPD-Eintraege, Name z.B. "upd.&lt;blz&gt;.&lt;kd&gt;.KInfo_2.KTV.number".
-   * @param number die Kontonummer.
-   * @param sub das Unterkonto oder NULL.
-   * @param blz die BLZ des Kontos.
-   * @return der Scope "&lt;blz&gt;.&lt;kd&gt;" oder NULL, wenn keiner oder mehrere passen.
-   */
-  static String findScope(final Map<String,String> kinfo, final String number, final String sub, final String blz)
-  {
-    final String upd = Prefix.UPD.value() + DBPropertyUtil.SEP;
-    final Set<String> found = new HashSet<String>();
-    for (Map.Entry<String,String> e : kinfo.entrySet())
-    {
-      final String name = e.getKey();
-      if (!name.startsWith(upd) || !name.endsWith(".KTV.number") || !number.equals(e.getValue()))
-        continue;
-      final String segment = name.substring(0,name.length() - ".KTV.number".length());
-      if (sub != null && !sub.isBlank() && !sub.equals(kinfo.get(segment + ".KTV.subnumber")))
-        continue;
-      if (Objects.equals(kinfo.get(segment + ".KTV.KIK.blz"),blz))
-        found.add(segment.substring(upd.length(),segment.indexOf(DBPropertyUtil.SEP + "KInfo")));
-    }
-    return found.size() == 1 ? found.iterator().next() : null;
-  }
-
   /**
    * Erzeugt den Scope-Wert.
    * @param blz die BLZ.
