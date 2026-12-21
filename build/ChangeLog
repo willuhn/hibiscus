@@ -1,5 +1,7 @@
 HEAD 2.15 (nightly)
 
+  * NEW: 1199 Update auf HBCI4Java 4.1.19 - https://github.com/hbci4j/hbci4java/releases/tag/hbci4j-core-4.1.19
+
 2026-12-16 Version 2.14.0
 
   * NEW: 1198 Update auf HBCI4Java 4.1.18 - https://github.com/hbci4j/hbci4java/releases/tag/hbci4j-core-4.1.18
