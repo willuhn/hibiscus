@@ -21,6 +21,7 @@ import de.willuhn.jameica.hbci.messaging.SaldoMessage;
 import de.willuhn.jameica.hbci.rmi.HibiscusDBObject;
 import de.willuhn.jameica.hbci.rmi.Konto;
 import de.willuhn.jameica.hbci.rmi.Protokoll;
+import de.willuhn.jameica.hbci.server.BPDUtil.Query;
 import de.willuhn.jameica.hbci.server.Converter;
 import de.willuhn.jameica.system.Application;
 import de.willuhn.logging.Logger;
@@ -32,9 +33,11 @@ import de.willuhn.util.ApplicationException;
 public class HBCISaldoJob extends AbstractHBCIJob {
 
 	private Konto konto = null;
+  private boolean hkkks = false;
 
   /**
 	 * ct.
+   * Fuer Kreditkartenkonten wird HKKKS (FinTS G112) verwendet, wenn die Bank es anbietet.
    * @param konto konto, fuer das der Saldo ermittelt werden soll.
    * @throws ApplicationException
    * @throws RemoteException
@@ -56,6 +59,14 @@ public class HBCISaldoJob extends AbstractHBCIJob {
         konto.setWaehrung(HBCIProperties.CURRENCY_DEFAULT_DE);
 			
 			setJobParam("my",Converter.HibiscusKonto2HBCIKonto(konto));
+      this.hkkks = HBCIKreditkartenUmsatzJob.getCardSupport(konto,Query.KreditkartenSaldoHK) != null;
+      if (this.hkkks)
+      {
+        setJobParam("cardnumber",konto.getKontonummer());
+        String sub = konto.getUnterkonto();
+        if (sub != null && !sub.isBlank())
+          setJobParam("cardsubnumber",sub);
+      }
     }
 		catch (ApplicationException | RemoteException e)
 		{
@@ -82,7 +93,7 @@ public class HBCISaldoJob extends AbstractHBCIJob {
    */
   public String getIdentifier()
   {
-    return "SaldoReq";
+    return hkkks ? "KreditkartenSaldoHK" : "SaldoReq";
   }
 
   /**
