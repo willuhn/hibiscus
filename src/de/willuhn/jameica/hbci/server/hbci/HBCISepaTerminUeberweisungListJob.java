@@ -201,7 +201,7 @@ public class HBCISepaTerminUeberweisungListJob extends AbstractHBCIJob
         if (local == null)
         {
           local = remote;
-          local.setAusgefuehrt(true);
+          local.storeBankSnapshot();
           added.add(local);
         }
         else
@@ -218,6 +218,7 @@ public class HBCISepaTerminUeberweisungListJob extends AbstractHBCIJob
           for (String field : new String[] {"change", "delete", "name", "iban", "bic", "usage", "amount", "date"})
             local.setMeta("transfer.bank." + field,remote.getMeta("transfer.bank." + field,null));
           local.storeBankSnapshot();
+          local.setMeta("transfer.bank.refresh",null);
           changed.add(local);
         }
       }
@@ -226,6 +227,7 @@ public class HBCISepaTerminUeberweisungListJob extends AbstractHBCIJob
         {
           AuslandsUeberweisung local = item.getValue();
           local.setMeta("transfer.bank.missing","true");
+          local.setMeta("transfer.bank.refresh",null);
           local.setOrderID(null);
           local.setMeta("transfer.bank.anonymous",null);
           local.setMeta("transfer.bank.change",null);

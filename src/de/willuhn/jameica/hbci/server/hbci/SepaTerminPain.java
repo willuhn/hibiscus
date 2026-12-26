@@ -155,7 +155,10 @@ final class SepaTerminPain
    */
   static Map<String,String> baseline(AuslandsUeberweisung order) throws RemoteException
   {
-    Map<String,String> values = new LinkedHashMap<String,String>();
+    Map<String,String> values = order.getBankBaseline();
+    if (values != null)
+      return values;
+    values = new LinkedHashMap<String,String>();
     for (String key : new String[] {"name", "iban", "bic", "usage", "amount", "date"})
       values.put(key,order.getMeta("transfer.bank." + key,null));
     return values;

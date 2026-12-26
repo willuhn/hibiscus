@@ -107,15 +107,27 @@ public class AuslandsUeberweisungNew extends AbstractView
     buttonArea.addButton(i18n.tr("Duplizieren..."), new Action() {
       public void handleAction(Object context) throws ApplicationException
       {
-        if (readOnly || control.handleStore()) // BUGZILLA 1181
+        if (bankauftrag && !readOnly)
+        {
+          AuslandsUeberweisung draft = control.getBankDraft();
+          control.storeBankOptions(draft);
+          new Duplicate().handleAction(draft);
+        }
+        else if (readOnly || control.handleStore()) // BUGZILLA 1181
           new Duplicate().handleAction(transfer);
       }
     },null,false,"edit-copy.png");
 
     Button execute = new Button(bankauftrag ? i18n.tr("Jetzt aktualisieren...") : i18n.tr("Jetzt ausführen..."), new Action() {
       public void handleAction(Object context) throws ApplicationException {
-				if (control.handleStore())
-  				new AuslandsUeberweisungExecute().handleAction(transfer);
+        if (bankauftrag)
+        {
+          AuslandsUeberweisung draft = control.getBankDraft();
+          control.storeBankOptions(draft);
+          new AuslandsUeberweisungExecute().handleAction(draft);
+        }
+        else if (control.handleStore())
+          new AuslandsUeberweisungExecute().handleAction(transfer);
       }
     },null,false,"emblem-important.png");
     execute.setEnabled(!transfer.ausgefuehrt() || transfer.canChange());

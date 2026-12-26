@@ -66,6 +66,8 @@ public class AuslandsUeberweisungList extends AbstractTransferList
         try
         {
           AuslandsUeberweisung u = (AuslandsUeberweisung) context;
+          if (Boolean.parseBoolean(u.getMeta("transfer.bank.refresh",null)))
+            return i18n.tr("Bei der Bank eingereicht (Abruf erforderlich)");
           if (u.getOrderID() != null || u.getMeta("transfer.bank.anonymous",null) != null)
             return i18n.tr("Bei der Bank vorgemerkt");
           if (Boolean.parseBoolean(u.getMeta("transfer.bank.missing",null)))

@@ -78,6 +78,7 @@ public class HBCISepaTerminUeberweisungEditJob extends AbstractHBCISepaTerminUeb
     }
     boolean uncertain = newID == null || (oldID != null && !this.orderID.equals(oldID));
     this.auftrag.setMeta("transfer.bank.submitted","true");
+    this.auftrag.setMeta("transfer.bank.refresh","true");
     this.auftrag.setOrderID(uncertain ? null : newID);
     this.auftrag.setMeta("transfer.bank.change",null);
     this.auftrag.setMeta("transfer.bank.delete",null);

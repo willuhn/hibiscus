@@ -48,7 +48,21 @@ public interface AuslandsUeberweisung extends BaseUeberweisung, Duplicatable, Se
   public boolean canDelete() throws RemoteException;
 
   /**
-   * Speichert einen erneut abgerufenen Bankbestand ohne erneute Eingabepruefung.
+   * Speichert die Vergleichswerte eines Bearbeitungsentwurfs ausschliesslich im Speicher.
+   * @param baseline die urspruenglichen Bankwerte.
+   * @throws RemoteException
+   */
+  public void setBankBaseline(java.util.Map<String,String> baseline) throws RemoteException;
+
+  /**
+   * Liefert die Vergleichswerte eines Bearbeitungsentwurfs.
+   * @return die Vergleichswerte oder null.
+   * @throws RemoteException
+   */
+  public java.util.Map<String,String> getBankBaseline() throws RemoteException;
+
+  /**
+   * Speichert einen abgerufenen Bankbestand ohne erneute Eingabepruefung.
    * @throws RemoteException
    * @throws de.willuhn.util.ApplicationException
    */

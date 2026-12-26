@@ -31,6 +31,7 @@ import de.willuhn.util.I18N;
 public class AuslandsUeberweisungImpl extends AbstractBaseUeberweisungImpl implements AuslandsUeberweisung
 {
   private final ThreadLocal<Boolean> storingBankSnapshot = new ThreadLocal<Boolean>();
+  private java.util.Map<String,String> bankBaseline;
   private final static transient I18N i18n = Application.getPluginLoader().getPlugin(HBCI.class).getResources().getI18N();
 
   /**
@@ -72,6 +73,18 @@ public class AuslandsUeberweisungImpl extends AbstractBaseUeberweisungImpl imple
   }
 
   @Override
+  public void setBankBaseline(java.util.Map<String,String> baseline) throws RemoteException
+  {
+    this.bankBaseline = baseline == null ? null : new java.util.HashMap<String,String>(baseline);
+  }
+
+  @Override
+  public java.util.Map<String,String> getBankBaseline() throws RemoteException
+  {
+    return this.bankBaseline == null ? null : new java.util.HashMap<String,String>(this.bankBaseline);
+  }
+
+  @Override
   protected boolean allowExecutedModification() throws RemoteException
   {
     return getOrderID() != null || getMeta("transfer.bank.anonymous",null) != null;
@@ -86,11 +99,13 @@ public class AuslandsUeberweisungImpl extends AbstractBaseUeberweisungImpl imple
   @Override
   public void storeBankSnapshot() throws RemoteException, ApplicationException
   {
-    if (!this.ausgefuehrt() || !this.allowExecutedModification())
+    if (!this.allowExecutedModification() || (!this.isNewObject() && !this.ausgefuehrt()))
       throw new ApplicationException(i18n.tr("Kein vorgemerkter Bankauftrag"));
     try
     {
       this.storingBankSnapshot.set(Boolean.TRUE);
+      if (this.isNewObject())
+        this.setAttribute("ausgefuehrt",Integer.valueOf(1));
       this.store();
     }
     finally
