@@ -440,8 +440,7 @@ final class SepaTerminPain
     if (agent != null)
     {
       Element institution = required(agent,"FinInstnId");
-      require(!hasOtherChildren(agent,"FinInstnId") &&
-          !hasOtherChildren(institution,"BIC","BICFI"),
+      require(!hasOtherChildren(agent,"FinInstnId") && !hasOtherChildren(institution,"BIC","BICFI"),
           i18n.tr("Empfaengerbank hat zusaetzliche Identifikationsdaten"));
       if (value == null)
       {

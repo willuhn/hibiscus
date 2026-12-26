@@ -98,8 +98,7 @@ public class AuslandsUeberweisungList extends AbstractTransferList
   protected boolean isCompleted(Terminable order) throws RemoteException
   {
     AuslandsUeberweisung u = (AuslandsUeberweisung) order;
-    return u.ausgefuehrt() && u.getOrderID() == null &&
-        u.getMeta("transfer.bank.anonymous",null) == null &&
+    return u.ausgefuehrt() && u.getOrderID() == null && u.getMeta("transfer.bank.anonymous",null) == null &&
         (!Boolean.parseBoolean(u.getMeta("transfer.bank.submitted",null)) ||
          Boolean.parseBoolean(u.getMeta("transfer.bank.missing",null)));
   }

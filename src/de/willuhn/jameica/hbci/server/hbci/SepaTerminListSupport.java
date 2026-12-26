@@ -86,8 +86,7 @@ final class SepaTerminListSupport
       if (entry == null || !segments.contains(prefix) || raw.getProperty(prefix + ".sepapain") == null)
         throw new IllegalArgumentException("missing segment");
       String id = normalizedID(entry.orderid);
-      if (!Objects.equals(id,normalizedID(raw.getProperty(prefix + ".orderid"))) ||
-          (id != null && !ids.add(id)))
+      if (!Objects.equals(id,normalizedID(raw.getProperty(prefix + ".orderid"))) || (id != null && !ids.add(id)))
         throw new IllegalArgumentException("ambiguous order ID");
       prefixes.add(prefix);
     }

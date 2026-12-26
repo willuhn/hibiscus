@@ -114,8 +114,7 @@ public class TerminInput extends DateInput
         // Wir muessen den Termin im Objekt setzen, damit wir die
         // Faelligkeits-Entscheidung treffen koennen
         auftrag.setTermin(date);
-        if (auftrag instanceof AuslandsUeberweisung &&
-            (((AuslandsUeberweisung) auftrag).getOrderID() != null ||
+        if (auftrag instanceof AuslandsUeberweisung && (((AuslandsUeberweisung) auftrag).getOrderID() != null ||
              ((AuslandsUeberweisung) auftrag).getMeta("transfer.bank.anonymous",null) != null ||
              (Boolean.parseBoolean(((AuslandsUeberweisung) auftrag).getMeta("transfer.bank.submitted",null)) &&
               !Boolean.parseBoolean(((AuslandsUeberweisung) auftrag).getMeta("transfer.bank.missing",null)))))

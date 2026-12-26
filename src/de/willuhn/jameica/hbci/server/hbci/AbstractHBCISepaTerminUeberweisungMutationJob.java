@@ -44,8 +44,7 @@ abstract class AbstractHBCISepaTerminUeberweisungMutationJob extends AbstractHBC
   AbstractHBCISepaTerminUeberweisungMutationJob(AuslandsUeberweisung auftrag, boolean delete)
       throws RemoteException, ApplicationException
   {
-    if (auftrag == null || auftrag.isNewObject() ||
-        (delete ? !auftrag.canDelete() : !auftrag.canChange()))
+    if (auftrag == null || auftrag.isNewObject() || (delete ? !auftrag.canDelete() : !auftrag.canChange()))
       throw new ApplicationException(i18n.tr("Bankberechtigung oder eindeutige Auftragszuordnung fehlen"));
     this.auftrag = auftrag;
     this.konto = auftrag.getKonto();

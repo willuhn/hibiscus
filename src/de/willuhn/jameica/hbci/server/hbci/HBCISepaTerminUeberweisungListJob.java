@@ -149,8 +149,7 @@ public class HBCISepaTerminUeberweisungListJob extends AbstractHBCIJob
       Entry entry = entries[i];
       String id = SepaTerminListSupport.normalizedID(entry.orderid);
       String prefix = prefixes.get(i);
-      if (entry.other == null ||
-          blank(entry.other.iban) || blank(entry.other.name) ||
+      if (entry.other == null || blank(entry.other.iban) || blank(entry.other.name) ||
           entry.other.iban.length() > 40 || entry.other.name.length() > 140 ||
           (entry.other.bic != null && entry.other.bic.length() > 15) ||
           entry.value == null || !"EUR".equals(entry.value.getCurr()) || entry.date == null ||
