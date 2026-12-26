@@ -18,6 +18,7 @@ import org.eclipse.swt.widgets.Listener;
 
 import de.willuhn.jameica.gui.input.DateInput;
 import de.willuhn.jameica.hbci.HBCI;
+import de.willuhn.jameica.hbci.rmi.AuslandsUeberweisung;
 import de.willuhn.jameica.hbci.rmi.Terminable;
 import de.willuhn.jameica.messaging.QueryMessage;
 import de.willuhn.jameica.system.Application;
@@ -113,7 +114,13 @@ public class TerminInput extends DateInput
         // Wir muessen den Termin im Objekt setzen, damit wir die
         // Faelligkeits-Entscheidung treffen koennen
         auftrag.setTermin(date);
-        if (auftrag.ausgefuehrt())
+        if (auftrag instanceof AuslandsUeberweisung &&
+            (((AuslandsUeberweisung) auftrag).getOrderID() != null ||
+             ((AuslandsUeberweisung) auftrag).getMeta("transfer.bank.anonymous",null) != null ||
+             (Boolean.parseBoolean(((AuslandsUeberweisung) auftrag).getMeta("transfer.bank.submitted",null)) &&
+              !Boolean.parseBoolean(((AuslandsUeberweisung) auftrag).getMeta("transfer.bank.missing",null)))))
+          setComment(i18n.tr("Bei der Bank vorgemerkt"));
+        else if (auftrag.ausgefuehrt())
         {
           // checken, ob wir auch noch das Ausfuehrungsdatum haben
           Date ausgefuehrt = auftrag.getAusfuehrungsdatum();

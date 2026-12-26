@@ -60,6 +60,10 @@ public class AuslandsUeberweisungNew extends AbstractView
     Container cl = new SimpleContainer(getParent());
     cl.addHeadline(i18n.tr("Konto"));
 		cl.addInput(control.getKontoAuswahl());
+    final boolean bankauftrag = transfer.getOrderID() != null || transfer.getMeta("transfer.bank.anonymous",null) != null
+        || (Boolean.parseBoolean(transfer.getMeta("transfer.bank.submitted",null)) &&
+            !Boolean.parseBoolean(transfer.getMeta("transfer.bank.missing",null)));
+    final boolean readOnly = transfer.ausgefuehrt() && !transfer.canChange();
 		
     ColumnLayout cols = new ColumnLayout(getParent(),2);
 		
@@ -86,7 +90,7 @@ public class AuslandsUeberweisungNew extends AbstractView
       container.addInput(control.getPurposeCode());
       container.addHeadline(i18n.tr("Sonstige Informationen"));
       container.addInput(control.getTyp());
-      
+
       container.addLabelPair("",control.getSaveTyp());
       container.addInput(control.getTermin());
     }
@@ -103,25 +107,25 @@ public class AuslandsUeberweisungNew extends AbstractView
     buttonArea.addButton(i18n.tr("Duplizieren..."), new Action() {
       public void handleAction(Object context) throws ApplicationException
       {
-        if (control.handleStore()) // BUGZILLA 1181
+        if (readOnly || control.handleStore()) // BUGZILLA 1181
           new Duplicate().handleAction(transfer);
       }
     },null,false,"edit-copy.png");
 
-    Button execute = new Button(i18n.tr("Jetzt ausführen..."), new Action() {
+    Button execute = new Button(bankauftrag ? i18n.tr("Jetzt aktualisieren...") : i18n.tr("Jetzt ausführen..."), new Action() {
       public void handleAction(Object context) throws ApplicationException {
 				if (control.handleStore())
   				new AuslandsUeberweisungExecute().handleAction(transfer);
       }
     },null,false,"emblem-important.png");
-    execute.setEnabled(!transfer.ausgefuehrt());
+    execute.setEnabled(!transfer.ausgefuehrt() || transfer.canChange());
     
     Button store = new Button(i18n.tr("&Speichern"), new Action() {
       public void handleAction(Object context) throws ApplicationException {
       	control.handleStore();
       }
     },null,!transfer.ausgefuehrt(),"document-save.png");
-    store.setEnabled(!transfer.ausgefuehrt());
+    store.setEnabled(!bankauftrag && !transfer.ausgefuehrt());
     
     buttonArea.addButton(execute);
     buttonArea.addButton(store);

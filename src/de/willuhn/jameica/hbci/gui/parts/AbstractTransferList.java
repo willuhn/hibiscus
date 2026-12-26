@@ -43,6 +43,7 @@ import de.willuhn.jameica.hbci.gui.parts.columns.BlzColumn;
 import de.willuhn.jameica.hbci.gui.parts.columns.KontoColumn;
 import de.willuhn.jameica.hbci.messaging.ImportMessage;
 import de.willuhn.jameica.hbci.messaging.ObjectChangedMessage;
+import de.willuhn.jameica.hbci.messaging.ObjectDeletedMessage;
 import de.willuhn.jameica.hbci.messaging.ObjectMessage;
 import de.willuhn.jameica.hbci.reminder.ReminderStorageProviderHibiscus;
 import de.willuhn.jameica.hbci.rmi.HBCIDBService;
@@ -93,7 +94,7 @@ public abstract class AbstractTransferList extends AbstractFromToList
           Date termin = l.getTermin();
           boolean faellig = l.ueberfaellig() && !l.ausgefuehrt();
           item.setFont(faellig ? Font.BOLD.getSWTFont() : Font.DEFAULT.getSWTFont());
-          if (l.ausgefuehrt())
+          if (isCompleted(l))
             item.setForeground(Color.COMMENT.getSWTColor());
 
           // Checken, ob der Auftrag einen Reminder hat oder ob es ein geclonter Auftrag ist
@@ -151,6 +152,11 @@ public abstract class AbstractTransferList extends AbstractFromToList
     addColumn(i18n.tr("Betrag"),"betrag", new CurrencyFormatter(HBCIProperties.CURRENCY_DEFAULT_DE,HBCI.DECIMALFORMAT));
     addColumn(i18n.tr("Termin"),"termin", new DateFormatter(HBCI.DATEFORMAT),false,Column.ALIGN_RIGHT);
     addColumn(new AusgefuehrtColumn());
+  }
+
+  protected boolean isCompleted(Terminable order) throws RemoteException
+  {
+    return order.ausgefuehrt();
   }
 
   /**
@@ -233,7 +239,7 @@ public abstract class AbstractTransferList extends AbstractFromToList
     boolean pending = ((Boolean) this.getPending().getValue()).booleanValue();
     if (pending)
     {
-      list.addFilter("ausgefuehrt = 0");
+      list.addFilter(getPendingFilter());
       filterCount++;
     }
 
@@ -243,6 +249,15 @@ public abstract class AbstractTransferList extends AbstractFromToList
       Application.getMessagingFactory().sendMessage(new StatusBarMessage(i18n.tr("Suchkriterien: {0}",Integer.toString(filterCount)),StatusBarMessage.TYPE_INFO));
 
     return list;
+  }
+
+  /**
+   * SQL-Filter fuer offene Auftraege.
+   * @return der Filter.
+   */
+  protected String getPendingFilter()
+  {
+    return "ausgefuehrt = 0";
   }
   
   /**
@@ -275,7 +290,8 @@ public abstract class AbstractTransferList extends AbstractFromToList
     {
       return new Class[]{
         ImportMessage.class,
-        ObjectChangedMessage.class
+        ObjectChangedMessage.class,
+        ObjectDeletedMessage.class
       };
     }
 
@@ -298,6 +314,11 @@ public abstract class AbstractTransferList extends AbstractFromToList
       
       if (message instanceof ObjectChangedMessage)
       {
+        if (settings.getBoolean("transferlist.filter.pending",false) && delayed != null)
+        {
+          delayed.handleEvent(null);
+          return;
+        }
         GUI.startSync(new Runnable() {
           public void run()
           {

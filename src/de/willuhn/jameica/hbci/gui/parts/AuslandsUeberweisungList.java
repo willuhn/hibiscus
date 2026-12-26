@@ -24,6 +24,8 @@ import de.willuhn.jameica.hbci.gui.formatter.IbanFormatter;
 import de.willuhn.jameica.hbci.gui.parts.columns.AusgefuehrtColumn;
 import de.willuhn.jameica.hbci.gui.parts.columns.KontoColumn;
 import de.willuhn.jameica.hbci.rmi.AuslandsUeberweisung;
+import de.willuhn.jameica.hbci.rmi.Terminable;
+import de.willuhn.logging.Logger;
 
 /**
  * Implementierung einer fix und fertig vorkonfigurierten Liste mit Auslandsueberweisungen.
@@ -54,7 +56,34 @@ public class AuslandsUeberweisungList extends AbstractTransferList
     addColumn(i18n.tr("Betrag"),"betrag", new CurrencyFormatter(HBCIProperties.CURRENCY_DEFAULT_DE,HBCI.DECIMALFORMAT));
     addColumn(i18n.tr("Termin"),"termin", new DateFormatter(HBCI.DATEFORMAT),false,Column.ALIGN_RIGHT);
     addColumn(i18n.tr("Auftragstyp"),"auftragstyp.description");
-    addColumn(new AusgefuehrtColumn());
+    AusgefuehrtColumn status = new AusgefuehrtColumn()
+    {
+      @Override
+      public String getFormattedValue(Object value, Object context)
+      {
+        if (!(context instanceof AuslandsUeberweisung))
+          return super.getFormattedValue(value,context);
+        try
+        {
+          AuslandsUeberweisung u = (AuslandsUeberweisung) context;
+          if (u.getOrderID() != null || u.getMeta("transfer.bank.anonymous",null) != null)
+            return i18n.tr("Bei der Bank vorgemerkt");
+          if (Boolean.parseBoolean(u.getMeta("transfer.bank.missing",null)))
+            return i18n.tr("Nicht mehr bei der Bank");
+          if (Boolean.parseBoolean(u.getMeta("transfer.bank.submitted",null)))
+            return i18n.tr("Bei der Bank eingereicht (Abruf erforderlich)");
+          if (!u.ausgefuehrt())
+            return i18n.tr("Offen (lokal)");
+        }
+        catch (RemoteException e)
+        {
+          Logger.error("unable to determine transfer status",e);
+        }
+        return super.getFormattedValue(value,context);
+      }
+    };
+    status.setName(i18n.tr("Status"));
+    addColumn(status);
   }
 
   /**
@@ -63,6 +92,26 @@ public class AuslandsUeberweisungList extends AbstractTransferList
   protected Class getObjectType()
   {
     return AuslandsUeberweisung.class;
+  }
+
+  @Override
+  protected boolean isCompleted(Terminable order) throws RemoteException
+  {
+    AuslandsUeberweisung u = (AuslandsUeberweisung) order;
+    return u.ausgefuehrt() && u.getOrderID() == null &&
+        u.getMeta("transfer.bank.anonymous",null) == null &&
+        (!Boolean.parseBoolean(u.getMeta("transfer.bank.submitted",null)) ||
+         Boolean.parseBoolean(u.getMeta("transfer.bank.missing",null)));
+  }
+
+  @Override
+  protected String getPendingFilter()
+  {
+    return "(ausgefuehrt = 0 or exists (select 1 from property where "
+        + "name = concat('meta.aueberweisung.',aueberweisung.id,'.transfer.bank.orderid') or "
+        + "name = concat('meta.aueberweisung.',aueberweisung.id,'.transfer.bank.anonymous')) or "
+        + "(exists (select 1 from property where name = concat('meta.aueberweisung.',aueberweisung.id,'.transfer.bank.submitted')) "
+        + "and not exists (select 1 from property where name = concat('meta.aueberweisung.',aueberweisung.id,'.transfer.bank.missing'))))";
   }
 
   /**

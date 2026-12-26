@@ -20,6 +20,41 @@ import java.rmi.RemoteException;
 public interface AuslandsUeberweisung extends BaseUeberweisung, Duplicatable, SepaPayment, SepaBooking
 {
   /**
+   * Liefert die bankseitige Auftragsnummer, sofern der Auftrag vorgemerkt ist.
+   * @return die Auftragsnummer oder null.
+   * @throws RemoteException
+   */
+  public String getOrderID() throws RemoteException;
+
+  /**
+   * Speichert die bankseitige Auftragsnummer.
+   * @param id die Auftragsnummer oder null.
+   * @throws RemoteException
+   */
+  public void setOrderID(String id) throws RemoteException;
+
+  /**
+   * Prueft, ob die Bank die Aenderung des zuletzt abgerufenen Auftrags erlaubt.
+   * @return true, wenn eine Aenderung moeglich ist.
+   * @throws RemoteException
+   */
+  public boolean canChange() throws RemoteException;
+
+  /**
+   * Prueft, ob die Bank die Loeschung des zuletzt abgerufenen Auftrags erlaubt.
+   * @return true, wenn eine Loeschung moeglich ist.
+   * @throws RemoteException
+   */
+  public boolean canDelete() throws RemoteException;
+
+  /**
+   * Speichert einen erneut abgerufenen Bankbestand ohne erneute Eingabepruefung.
+   * @throws RemoteException
+   * @throws de.willuhn.util.ApplicationException
+   */
+  public void storeBankSnapshot() throws RemoteException, de.willuhn.util.ApplicationException;
+
+  /**
    * Prueft, ob es sich um einen bankseitige Termin-Ueberweisung handelt.
    * @return true, wenn es eine bankseitige Termin-Ueberweisung ist.
    * @throws RemoteException

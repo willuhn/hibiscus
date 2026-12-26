@@ -15,6 +15,7 @@ import java.util.Properties;
 
 import org.kapott.hbci.GV.HBCIJob;
 import org.kapott.hbci.GV_Result.GVRInstUebSEPA;
+import org.kapott.hbci.GV_Result.GVRTermUeb;
 import org.kapott.hbci.GV_Result.HBCIJobResult;
 
 import de.willuhn.jameica.hbci.HBCI;
@@ -211,6 +212,12 @@ public class HBCIAuslandsUeberweisungJob extends AbstractHBCIJob
       }
     }
     ueberweisung.setAusgefuehrt(true);
+    if (this.isTermin)
+    {
+      ueberweisung.setMeta("transfer.bank.submitted","true");
+      if (r instanceof GVRTermUeb)
+        ueberweisung.setOrderID(SepaTerminListSupport.normalizedID(((GVRTermUeb) r).getOrderId()));
+    }
     
     Application.getMessagingFactory().sendMessage(new ObjectChangedMessage(ueberweisung));
     konto.addToProtokoll(i18n.tr("SEPA-Überweisung ausgeführt an: {0}",ueberweisung.getGegenkontoNummer()),Protokoll.TYP_SUCCESS);

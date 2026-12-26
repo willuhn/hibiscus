@@ -121,13 +121,23 @@ public abstract class AbstractHBCIJob
   {
   }
   
-	/**
-	 * Diese Funktion wird vom HBCISynchronizeBackend intern aufgerufen.
-	 * Sie uebergibt hier den erzeugten HBCI-Job der Abfrage.
-	 * @param job der erzeugte Job.
+  /**
+   * Erlaubt spezialisierte High-Level-Jobs, ohne die Bankabwicklung zu duplizieren.
+   * @param handler die aktuelle Bankverbindung.
+   * @return der noch nicht parametrisierte HBCI4Java-Job.
+   * @throws ApplicationException wenn der Job nicht vorbereitet werden kann.
+   */
+  public org.kapott.hbci.GV.HBCIJob createJob(org.kapott.hbci.manager.HBCIHandler handler) throws ApplicationException
+  {
+    return handler.newJob(this.getIdentifier());
+  }
+
+  /**
+   * Uebergibt den erzeugten Job und setzt dessen vorbereitete Parameter.
+   * @param job der erzeugte Job.
    * @throws RemoteException
    * @throws ApplicationException
-	 */
+   */
   public void setJob(org.kapott.hbci.GV.HBCIJob job) throws RemoteException, ApplicationException
   {
   	this.job = job;
