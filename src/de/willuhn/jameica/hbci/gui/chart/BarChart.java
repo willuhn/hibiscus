@@ -166,7 +166,7 @@ public class BarChart extends AbstractChart
       // Layout
       int[] cValues = ColorGenerator.create(ColorGenerator.PALETTE_ECLIPSE + i);
       Color color = getColor(new RGB(cValues[0],cValues[1],cValues[2]));
-      barSeries.setBarColor(color);
+      barSeries.setBarColor(ColorUtil.adjustForDarkMode(color));
       
       ISeriesLabel label = barSeries.getLabel();
       label.setFont(Font.SMALL.getSWTFont());

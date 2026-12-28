@@ -140,7 +140,7 @@ public class VergleichBarChart extends AbstractChart
       IBarSeries barSeries = (IBarSeries) getChart().getSeriesSet().createSeries(SeriesType.BAR,"einnahmen");
       barSeries.setYSeries(getIncomeSeries());
       barSeries.setDescription(i18n.tr("Einnahmen"));
-      barSeries.setBarColor(Settings.getBuchungHabenForeground());
+      barSeries.setBarColor(ColorUtil.adjustForDarkMode(Settings.getBuchungHabenForeground()));
       ISeriesLabel label = barSeries.getLabel();
       label.setFont(Font.SMALL.getSWTFont());
       label.setFormat(HBCI.DECIMALFORMAT.toPattern());
@@ -152,7 +152,7 @@ public class VergleichBarChart extends AbstractChart
       IBarSeries barSeries = (IBarSeries) getChart().getSeriesSet().createSeries(SeriesType.BAR,"ausgaben");
       barSeries.setYSeries(getExpensesSeries());
       barSeries.setDescription(i18n.tr("Ausgaben"));
-      barSeries.setBarColor(Settings.getBuchungSollForeground());
+      barSeries.setBarColor(ColorUtil.adjustForDarkMode(Settings.getBuchungSollForeground()));
       ISeriesLabel label = barSeries.getLabel();
       label.setFont(Font.SMALL.getSWTFont());
       label.setFormat(HBCI.DECIMALFORMAT.toPattern());

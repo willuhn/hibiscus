@@ -135,7 +135,7 @@ public class LineChart extends AbstractChart<LineChartData>
       int[] cValues = cd.getColor();
       if (cValues == null)
         cValues = ColorGenerator.create(ColorGenerator.PALETTE_OFFICE + i);
-      lineSeries.setLineColor(getColor(new RGB(cValues[0],cValues[1],cValues[2])));
+      lineSeries.setLineColor(ColorUtil.adjustForDarkMode(getColor(new RGB(cValues[0],cValues[1],cValues[2]))));
       lineSeries.enableArea(cd.isFilled());
       //
       //////////////////////////////////////////////////////////////////////////
