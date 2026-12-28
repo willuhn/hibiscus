@@ -184,9 +184,6 @@ public class KontoList extends TablePart implements Part, Extendable
           else if (k.hasFlag(Konto.FLAG_OFFLINE))
             item.setForeground(Color.LINK.getSWTColor());
 
-          // Sonst schwarz
-          else
-            item.setForeground(Color.FOREGROUND.getSWTColor());
 
           item.setForeground(saldocolumn,ColorUtil.getForeground(k.getSaldo()));
         }

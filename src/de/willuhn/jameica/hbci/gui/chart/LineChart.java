@@ -10,6 +10,8 @@
 
 package de.willuhn.jameica.hbci.gui.chart;
 
+import de.willuhn.jameica.hbci.gui.ColorUtil;
+
 import java.rmi.RemoteException;
 import java.util.Date;
 import java.util.LinkedList;
@@ -153,8 +155,8 @@ public class LineChart extends AbstractChart<LineChartData>
 
     ////////////////////////////////////////////////////////////////////////////
     // Farben des Charts
-    this.getChart().setBackground(GUI.getDisplay().getSystemColor(SWT.COLOR_WHITE));
-    this.getChart().setBackgroundInPlotArea(GUI.getDisplay().getSystemColor(SWT.COLOR_WHITE));
+    this.getChart().setBackground(ColorUtil.chartBackground());
+    this.getChart().setBackgroundInPlotArea(ColorUtil.chartBackground());
     //
     ////////////////////////////////////////////////////////////////////////////
     
@@ -163,7 +165,7 @@ public class LineChart extends AbstractChart<LineChartData>
     {
       ITitle title = getChart().getTitle();
       title.setText(this.getTitle());
-      title.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_DARK_GRAY));
+      title.setForeground(ColorUtil.chartForeground());
       title.setFont(Font.BOLD.getSWTFont());
     }
     //
@@ -175,7 +177,7 @@ public class LineChart extends AbstractChart<LineChartData>
       ILegend legend = getChart().getLegend();
       legend.setFont(Font.SMALL.getSWTFont());
       legend.setPosition(SWT.RIGHT);
-      legend.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_DARK_GRAY));
+      legend.setForeground(ColorUtil.chartForeground());
     }
     //
     ////////////////////////////////////////////////////////////////////////////
@@ -196,7 +198,7 @@ public class LineChart extends AbstractChart<LineChartData>
 
       IAxisTick tick = axis.getTick();
       tick.setFormat(HBCI.DATEFORMAT);
-      tick.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_DARK_GRAY));
+      tick.setForeground(ColorUtil.chartForeground());
     }
     
     // Y-Achse
@@ -210,7 +212,7 @@ public class LineChart extends AbstractChart<LineChartData>
       
       IAxisTick tick = axis.getTick();
       tick.setFormat(HBCI.DECIMALFORMAT);
-      tick.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_DARK_GRAY));
+      tick.setForeground(ColorUtil.chartForeground());
     }
     //
     ////////////////////////////////////////////////////////////////////////////

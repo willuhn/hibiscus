@@ -13,12 +13,14 @@ package de.willuhn.jameica.hbci.gui;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.widgets.TableItem;
 import org.eclipse.swt.widgets.TreeItem;
 
 import de.willuhn.jameica.gui.GUI;
+import de.willuhn.jameica.gui.util.ThemeManager;
 import de.willuhn.jameica.hbci.Settings;
 import de.willuhn.jameica.hbci.rmi.UmsatzTyp;
 import de.willuhn.logging.Logger;
@@ -37,9 +39,18 @@ public class ColorUtil
    */
   public static Color getForeground(double value)
   {
-    return ColorUtil.getColor(value,Settings.getBuchungSollForeground(),
+    Color c = ColorUtil.getColor(value,Settings.getBuchungSollForeground(),
                                     Settings.getBuchungHabenForeground(),
                                     de.willuhn.jameica.gui.util.Color.FOREGROUND.getSWTColor());
+    // Fest konfigurierte Soll/Haben-Farben (dunkelblau/dunkelrot) sind im Dark Mode kaum lesbar: aufhellen
+    if (ThemeManager.isDarkMode() && c != null && !c.isDisposed()) {
+      RGB rgb = c.getRGB();
+      if (Math.abs(luminance(rgb) - luminance(ThemeManager.getBackgroundRGB())) < 60) {
+        RGB light = lighten(rgb, 0.45);
+        return colorCache.computeIfAbsent("dark-" + light, s -> new Color(GUI.getDisplay(), light));
+      }
+    }
+    return c;
   }
   
   /**
@@ -145,8 +156,11 @@ public class ColorUtil
       if (color == null || color.length != 3)
         return null;
       
-      final RGB rgb = new RGB(color[0],color[1],color[2]);
-      return colorCache.computeIfAbsent(rgb.toString(), s -> new Color(GUI.getDisplay(),rgb));
+      RGB rgb = new RGB(color[0],color[1],color[2]);
+      final RGB finalRgb = rgb;
+      if (ThemeManager.isDarkMode() && Math.abs(luminance(rgb) - luminance(ThemeManager.getBackgroundRGB())) < 60)
+        rgb = lighten(rgb, 0.45);
+      return colorCache.computeIfAbsent(finalRgb.toString(), s -> new Color(GUI.getDisplay(),finalRgb));
     }
     catch (Exception e)
     {
@@ -156,6 +170,15 @@ public class ColorUtil
   }
 
   
+  public static Color chartBackground() { return GUI.getDisplay().getSystemColor(ThemeManager.isDarkMode() ? SWT.COLOR_WIDGET_BACKGROUND : SWT.COLOR_WHITE); }
+  public static Color chartForeground() { return GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND); }
+  private static double luminance(RGB rgb) { return 0.2126 * rgb.red + 0.7152 * rgb.green + 0.0722 * rgb.blue; }
+  private static RGB lighten(RGB rgb, double factor) {
+    return new RGB((int) Math.round(rgb.red + (255 - rgb.red) * factor),
+                   (int) Math.round(rgb.green + (255 - rgb.green) * factor),
+                   (int) Math.round(rgb.blue + (255 - rgb.blue) * factor));
+  }
+
   /**
    * Hellt die Farbe auf.
    * @param color die Farbe.
