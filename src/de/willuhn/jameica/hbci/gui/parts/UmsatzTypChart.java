@@ -9,6 +9,7 @@
  **********************************************************************/
 
 package de.willuhn.jameica.hbci.gui.parts;
+import de.willuhn.jameica.gui.util.ThemeManager;
 
 import java.rmi.RemoteException;
 
@@ -128,6 +129,7 @@ public class UmsatzTypChart implements Part
       group.addInput(i);
       
       final Composite comp = new Composite(group.getComposite(),SWT.NONE);
+      ThemeManager.applyThemeColor(comp);
       GridData gridData = new GridData(GridData.FILL_BOTH);
       gridData.horizontalSpan = 2;
       comp.setLayoutData(gridData);

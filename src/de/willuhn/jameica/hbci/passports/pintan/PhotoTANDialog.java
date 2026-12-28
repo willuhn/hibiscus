@@ -8,6 +8,7 @@
  *
  **********************************************************************/
 package de.willuhn.jameica.hbci.passports.pintan;
+import de.willuhn.jameica.gui.util.ThemeManager;
 
 import java.io.ByteArrayInputStream;
 import java.rmi.RemoteException;
@@ -83,6 +84,7 @@ public class PhotoTANDialog extends TANDialog
   {
     final Container c = new SimpleContainer(container.getComposite(),false,1);
     Composite buttonComp = new Composite(c.getComposite(),SWT.NONE);
+    ThemeManager.applyThemeColor(buttonComp);
     
     GridData buttonGd = new GridData();
     buttonGd.horizontalAlignment = SWT.CENTER;
@@ -90,6 +92,7 @@ public class PhotoTANDialog extends TANDialog
     buttonComp.setLayout(new GridLayout(3,true));
     
     this.smaller = new Button(buttonComp,SWT.PUSH);
+    ThemeManager.applyThemeColor(this.smaller);
     this.smaller.setToolTipText(i18n.tr("Bild verkleinern"));
     this.smaller.setImage(SWTUtil.getImage("list-remove.png"));
     this.smaller.setLayoutData(new GridData());
@@ -106,6 +109,7 @@ public class PhotoTANDialog extends TANDialog
     this.smaller.setEnabled(currentSize > 30);
 
     Button reset = new Button(buttonComp,SWT.PUSH);
+    ThemeManager.applyThemeColor(reset);
     reset.setToolTipText(i18n.tr("Originale Bildgröße wiederherstellen"));
     reset.setImage(SWTUtil.getImage("view-fullscreen.png"));
     reset.setLayoutData(new GridData());
@@ -121,6 +125,7 @@ public class PhotoTANDialog extends TANDialog
     });
 
     this.larger = new Button(buttonComp,SWT.PUSH);
+    ThemeManager.applyThemeColor(this.larger);
     this.larger.setImage(SWTUtil.getImage("list-add.png"));
     this.larger.setToolTipText(i18n.tr("Bild vergrößern"));
     this.larger.setLayoutData(new GridData());

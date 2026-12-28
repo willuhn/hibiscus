@@ -132,7 +132,19 @@ public class ColorUtil
     if (color == null || color.isDisposed())
       return color;
     if (!isDarkMode())
-      return color; // Light Mode: unveraendert
+    {
+      // Light Mode: zu helle Farben (zB Weiss) waeren auf weissem
+      // Hintergrund unsichtbar -> abdunkeln.
+      RGB rgb = color.getRGB();
+      int brightness = (rgb.red + rgb.green + rgb.blue) / 3;
+      if (brightness <= 180)
+        return color;
+      RGB darkened = new RGB(
+          Math.max(0, rgb.red * 55 / 100),
+          Math.max(0, rgb.green * 55 / 100),
+          Math.max(0, rgb.blue * 55 / 100));
+      return colorCache.computeIfAbsent(darkened.toString(), s -> new Color(GUI.getDisplay(), darkened));
+    }
     RGB rgb = color.getRGB();
     int brightness = (rgb.red + rgb.green + rgb.blue) / 3;
     if (brightness >= 128)
@@ -186,7 +198,15 @@ public class ColorUtil
   {
     final Color color = getColor(ut);
     if (color == null)
+    {
+      // Keine Eigenfarbe: explizit Theme-Foreground setzen, sonst
+      // bleibt die (nach Theme-Wechsel stale) System-Schriftfarbe.
+      if (col < 0)
+        item.setForeground(getThemeForeground());
+      else
+        item.setForeground(col,getThemeForeground());
       return;
+    }
     
     if (col < 0)
       item.setForeground(color);
@@ -204,7 +224,15 @@ public class ColorUtil
   {
     final Color color = getColor(ut);
     if (color == null)
+    {
+      // Keine Eigenfarbe: explizit Theme-Foreground setzen, sonst
+      // bleibt die (nach Theme-Wechsel stale) System-Schriftfarbe.
+      if (col < 0)
+        item.setForeground(getThemeForeground());
+      else
+        item.setForeground(col,getThemeForeground());
       return;
+    }
     
     if (col < 0)
       item.setForeground(color);

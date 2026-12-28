@@ -9,6 +9,7 @@
  **********************************************************************/
 
 package de.willuhn.jameica.hbci.gui.input;
+import de.willuhn.jameica.gui.util.ThemeManager;
 
 import java.rmi.RemoteException;
 import java.util.ArrayList;
@@ -215,6 +216,7 @@ public class AddressInput implements Input
   public void paint(Composite parent, int width)
   {
     Composite comp = new Composite(parent,SWT.NONE);
+    ThemeManager.applyThemeColor(comp);
     GridLayout layout = new GridLayout(2, false);
     layout.marginHeight = 0;
     layout.marginWidth = 1;

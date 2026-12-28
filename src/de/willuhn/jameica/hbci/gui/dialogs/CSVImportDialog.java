@@ -9,6 +9,7 @@
  **********************************************************************/
 
 package de.willuhn.jameica.hbci.gui.dialogs;
+import de.willuhn.jameica.gui.util.ThemeManager;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -199,6 +200,7 @@ public class CSVImportDialog extends AbstractDialog
                             "Ordnen Sie die Felder bitte über die Auswahl-Elemente auf der rechte Seite zu."),true);
 
     this.parent = new Composite(parent,SWT.NONE);
+    ThemeManager.applyThemeColor(this.parent);
     this.parent.setLayoutData(new GridData(GridData.FILL_BOTH));
     this.parent.setLayout(new GridLayout());
     reload();

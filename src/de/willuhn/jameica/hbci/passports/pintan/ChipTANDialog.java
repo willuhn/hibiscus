@@ -8,6 +8,7 @@
  *
  **********************************************************************/
 package de.willuhn.jameica.hbci.passports.pintan;
+import de.willuhn.jameica.gui.util.ThemeManager;
 
 import java.rmi.RemoteException;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -457,6 +458,7 @@ public class ChipTANDialog extends TANDialog
         label1.setText(i18n.tr("Breite"));
         
         Button smaller = new Button(buttonComp,SWT.PUSH);
+        ThemeManager.applyThemeColor(smaller);
         smaller.setToolTipText(i18n.tr("Flicker-Code verkleinern"));
         smaller.setLayoutData(new GridData());
         smaller.setText(" - ");
@@ -478,6 +480,7 @@ public class ChipTANDialog extends TANDialog
           }
         });
         Button larger = new Button(buttonComp,SWT.PUSH);
+        ThemeManager.applyThemeColor(larger);
         larger.setToolTipText(i18n.tr("Flicker-Code vergrößern"));
         larger.setLayoutData(new GridData());
         larger.setText(" + ");

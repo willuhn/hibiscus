@@ -9,6 +9,7 @@
  **********************************************************************/
 
 package de.willuhn.jameica.hbci.gui.parts;
+import de.willuhn.jameica.gui.util.ThemeManager;
 
 import java.rmi.RemoteException;
 
@@ -58,6 +59,7 @@ public class PinPad implements Part
       return;
     
     this.comp = new Composite(parent,SWT.NONE);
+    ThemeManager.applyThemeColor(this.comp);
     GridData gridData = new GridData(GridData.FILL_HORIZONTAL);
     this.comp.setLayoutData(gridData);
 

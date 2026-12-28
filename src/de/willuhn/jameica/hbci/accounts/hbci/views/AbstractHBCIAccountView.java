@@ -9,6 +9,7 @@
  **********************************************************************/
 
 package de.willuhn.jameica.hbci.accounts.hbci.views;
+import de.willuhn.jameica.gui.util.ThemeManager;
 
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.layout.GridData;
@@ -58,6 +59,7 @@ public abstract class AbstractHBCIAccountView extends AbstractView
   {
     Composite comp = (Composite) JameicaCompat.get(panel,"getComposite","comp");
     Composite wrap = new Composite(comp,SWT.NONE);
+    ThemeManager.applyThemeColor(wrap);
     GridData gd = new GridData(GridData.FILL_HORIZONTAL);
     wrap.setLayoutData(gd);
     

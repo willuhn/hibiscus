@@ -9,6 +9,7 @@
  **********************************************************************/
 
 package de.willuhn.jameica.hbci.gui.views;
+import de.willuhn.jameica.gui.util.ThemeManager;
 
 import java.util.Calendar;
 
@@ -51,6 +52,7 @@ public class DonateView extends AbstractView
     
     {
       Composite comp = new Composite(this.getParent(),SWT.NONE);
+      ThemeManager.applyThemeColor(comp);
       comp.setLayoutData(new GridData(GridData.FILL_HORIZONTAL));
       comp.setLayout(SWTUtil.createGrid(2,false));
       
