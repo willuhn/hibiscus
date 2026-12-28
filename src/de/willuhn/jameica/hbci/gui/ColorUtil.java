@@ -170,7 +170,7 @@ public class ColorUtil
   }
 
   
-  public static Color chartBackground() { return GUI.getDisplay().getSystemColor(ThemeManager.isDarkMode() ? SWT.COLOR_WIDGET_BACKGROUND : SWT.COLOR_WHITE); }
+  public static Color chartBackground() { return new Color(GUI.getDisplay(), ThemeManager.getBackgroundRGB()); }
   public static Color chartForeground() { return GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND); }
   private static double luminance(RGB rgb) { return 0.2126 * rgb.red + 0.7152 * rgb.green + 0.0722 * rgb.blue; }
   private static RGB lighten(RGB rgb, double factor) {
