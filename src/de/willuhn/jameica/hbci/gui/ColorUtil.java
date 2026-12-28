@@ -13,6 +13,7 @@ package de.willuhn.jameica.hbci.gui;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.widgets.TableItem;
@@ -37,9 +38,34 @@ public class ColorUtil
    */
   public static Color getForeground(double value)
   {
-    return ColorUtil.getColor(value,Settings.getBuchungSollForeground(),
+    return adjustForDarkMode(ColorUtil.getColor(value,Settings.getBuchungSollForeground(),
                                     Settings.getBuchungHabenForeground(),
-                                    de.willuhn.jameica.gui.util.Color.FOREGROUND.getSWTColor());
+                                    de.willuhn.jameica.gui.util.Color.FOREGROUND.getSWTColor()));
+  }
+
+  /**
+   * Hellt dunkle Vordergrundfarben (zB benutzerdefinierte Soll-/Haben-Farben)
+   * im Dark Mode auf, damit sie auf dunklem Hintergrund lesbar bleiben.
+   * @param color die Ausgangsfarbe.
+   * @return die Farbe, ggf. aufgehellt.
+   */
+  public static Color adjustForDarkMode(Color color)
+  {
+    if (color == null || color.isDisposed())
+      return color;
+    RGB bg = GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_BACKGROUND).getRGB();
+    int bgBrightness = (bg.red + bg.green + bg.blue) / 3;
+    if (bgBrightness >= 128)
+      return color; // Light Mode: unveraendert
+    RGB rgb = color.getRGB();
+    int brightness = (rgb.red + rgb.green + rgb.blue) / 3;
+    if (brightness >= 128)
+      return color;
+    RGB lightened = new RGB(
+        Math.min(255, rgb.red + (255 - rgb.red) * 45 / 100),
+        Math.min(255, rgb.green + (255 - rgb.green) * 45 / 100),
+        Math.min(255, rgb.blue + (255 - rgb.blue) * 45 / 100));
+    return colorCache.computeIfAbsent(lightened.toString(), s -> new Color(GUI.getDisplay(), lightened));
   }
   
   /**
