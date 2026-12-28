@@ -56,6 +56,10 @@ public class LineChart extends AbstractChart<LineChartData>
   {
     if (getChart() == null || getChart().isDisposed())
       return;
+
+    // Theme-Farben bei jedem Redraw neu anwenden, damit ein
+    // Theme-Wechsel zur Laufzeit ohne Neu-Erzeugung des Charts greift.
+    applyThemeColors();
     
     // Cleanup, falls noetig
     {
@@ -141,6 +145,52 @@ public class LineChart extends AbstractChart<LineChartData>
   }
 
   /**
+   * Wendet die aktuellen Theme-Farben (Hintergrund, Titel, Legende,
+   * Achsen) auf den Chart an.
+   */
+  private void applyThemeColors()
+  {
+    if (getChart() == null || getChart().isDisposed())
+      return;
+    this.getChart().setBackground(ColorUtil.getThemeBackground());
+    this.getChart().setBackgroundInPlotArea(ColorUtil.getThemeBackground());
+    {
+      ITitle title = getChart().getTitle();
+      title.setForeground(ColorUtil.getThemeForeground());
+      title.setFont(Font.BOLD.getSWTFont());
+    }
+    {
+      ILegend legend = getChart().getLegend();
+      legend.setFont(Font.SMALL.getSWTFont());
+      legend.setPosition(SWT.RIGHT);
+      legend.setForeground(ColorUtil.getThemeForeground());
+      legend.setBackground(ColorUtil.getThemeBackground());
+    }
+    Color gray = ColorUtil.getThemeBorder();
+    {
+      IAxis axis = getChart().getAxisSet().getXAxis(0);
+      axis.getTitle().setFont(Font.SMALL.getSWTFont());
+      axis.getTitle().setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WHITE)); // wenn wir den auch ausblenden, geht die initiale Skalierung kaputt. Scheint ein Bug zu sein
+      IGrid grid = axis.getGrid();
+      grid.setStyle(LineStyle.DOT);
+      grid.setForeground(gray);
+      IAxisTick tick = axis.getTick();
+      tick.setFormat(HBCI.DATEFORMAT);
+      tick.setForeground(ColorUtil.getThemeForeground());
+    }
+    {
+      IAxis axis = getChart().getAxisSet().getYAxis(0);
+      axis.getTitle().setVisible(false);
+      IGrid grid = axis.getGrid();
+      grid.setStyle(LineStyle.DOT);
+      grid.setForeground(gray);
+      IAxisTick tick = axis.getTick();
+      tick.setFormat(HBCI.DECIMALFORMAT);
+      tick.setForeground(ColorUtil.getThemeForeground());
+    }
+  }
+
+  /**
    * @see de.willuhn.jameica.gui.Part#paint(org.eclipse.swt.widgets.Composite)
    */
   public void paint(Composite parent) throws RemoteException
@@ -152,69 +202,7 @@ public class LineChart extends AbstractChart<LineChartData>
     this.setChart(new InteractiveChart(parent,SWT.BORDER));
     this.getChart().setLayoutData(new GridData(GridData.FILL_BOTH));
 
-    ////////////////////////////////////////////////////////////////////////////
-    // Farben des Charts
-    this.getChart().setBackground(ColorUtil.getThemeBackground());
-    this.getChart().setBackgroundInPlotArea(ColorUtil.getThemeBackground());
-    //
-    ////////////////////////////////////////////////////////////////////////////
-    
-    ////////////////////////////////////////////////////////////////////////////
-    // Titel des Charts
-    {
-      ITitle title = getChart().getTitle();
-      title.setText(this.getTitle());
-      title.setForeground(ColorUtil.getThemeForeground());
-      title.setFont(Font.BOLD.getSWTFont());
-    }
-    //
-    ////////////////////////////////////////////////////////////////////////////
-    
-    ////////////////////////////////////////////////////////////////////////////
-    // Legende
-    {
-      ILegend legend = getChart().getLegend();
-      legend.setFont(Font.SMALL.getSWTFont());
-      legend.setPosition(SWT.RIGHT);
-      legend.setForeground(ColorUtil.getThemeForeground());
-    }
-    //
-    ////////////////////////////////////////////////////////////////////////////
-
-    ////////////////////////////////////////////////////////////////////////////
-    // Layout der Achsen
-    Color gray = ColorUtil.getThemeBorder();
-    
-    // X-Achse
-    {
-      IAxis axis = getChart().getAxisSet().getXAxis(0);
-      axis.getTitle().setFont(Font.SMALL.getSWTFont());
-      axis.getTitle().setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WHITE)); // wenn wir den auch ausblenden, geht die initiale Skalierung kaputt. Scheint ein Bug zu sein
-
-      IGrid grid = axis.getGrid();
-      grid.setStyle(LineStyle.DOT);
-      grid.setForeground(gray);
-
-      IAxisTick tick = axis.getTick();
-      tick.setFormat(HBCI.DATEFORMAT);
-      tick.setForeground(ColorUtil.getThemeForeground());
-    }
-    
-    // Y-Achse
-    {
-      IAxis axis = getChart().getAxisSet().getYAxis(0);
-      axis.getTitle().setVisible(false);
-
-      IGrid grid = axis.getGrid();
-      grid.setStyle(LineStyle.DOT);
-      grid.setForeground(gray);
-      
-      IAxisTick tick = axis.getTick();
-      tick.setFormat(HBCI.DECIMALFORMAT);
-      tick.setForeground(ColorUtil.getThemeForeground());
-    }
-    //
-    ////////////////////////////////////////////////////////////////////////////
+    applyThemeColors();
 
     redraw();
     super.paint(parent);

@@ -93,6 +93,7 @@ public class VergleichBarChart extends AbstractChart
       legend.setVisible(true);
       legend.setPosition(SWT.RIGHT);
       legend.setForeground(ColorUtil.getThemeForeground());
+      legend.setBackground(ColorUtil.getThemeBackground());
     }
     //
     ////////////////////////////////////////////////////////////////////////////

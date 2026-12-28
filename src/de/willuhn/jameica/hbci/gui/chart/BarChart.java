@@ -61,6 +61,8 @@ public class BarChart extends AbstractChart
     setChart(new InteractiveChart(this.comp,SWT.BORDER));
     getChart().setLayoutData(new GridData(GridData.FILL_BOTH));
     getChart().getLegend().setVisible(false);
+    getChart().getLegend().setBackground(ColorUtil.getThemeBackground());
+    getChart().getLegend().setForeground(ColorUtil.getThemeForeground());
     getChart().setOrientation(SWT.VERTICAL);
 
     ////////////////////////////////////////////////////////////////////////////
