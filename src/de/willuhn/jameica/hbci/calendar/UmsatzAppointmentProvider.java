@@ -122,7 +122,7 @@ public class UmsatzAppointmentProvider extends AbstractAppointmentProvider<Umsat
       {
         Logger.error("unable to detect color",e);
       }
-      return Color.BLACK.getSWTColor().getRGB();
+      return Color.FOREGROUND.getSWTColor().getRGB();
     }
     
     @Override

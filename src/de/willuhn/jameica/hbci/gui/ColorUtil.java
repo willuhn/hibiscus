@@ -131,9 +131,7 @@ public class ColorUtil
   {
     if (color == null || color.isDisposed())
       return color;
-    RGB bg = GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_BACKGROUND).getRGB();
-    int bgBrightness = (bg.red + bg.green + bg.blue) / 3;
-    if (bgBrightness >= 128)
+    if (!isDarkMode())
       return color; // Light Mode: unveraendert
     RGB rgb = color.getRGB();
     int brightness = (rgb.red + rgb.green + rgb.blue) / 3;
@@ -250,7 +248,7 @@ public class ColorUtil
         return null;
       
       final RGB rgb = new RGB(color[0],color[1],color[2]);
-      return colorCache.computeIfAbsent(rgb.toString(), s -> new Color(GUI.getDisplay(),rgb));
+      return adjustForDarkMode(colorCache.computeIfAbsent(rgb.toString(), s -> new Color(GUI.getDisplay(),rgb)));
     }
     catch (Exception e)
     {
