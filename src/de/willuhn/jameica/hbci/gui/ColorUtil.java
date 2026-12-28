@@ -31,6 +31,84 @@ public class ColorUtil
 {
   private final static Map<String,Color> colorCache = new HashMap<String,Color>();
 
+  private static Boolean darkModeCache = null;
+  private static long darkModeCacheTime = 0;
+
+  /**
+   * Erkennt den Dark Mode des Betriebssystems. Auf macOS via
+   * AppleInterfaceStyle (SWT-Systemfarben bleiben nach einem
+   * Theme-Wechsel zur Laufzeit stale), sonst per Helligkeit
+   * der SWT-Systemfarbe. Kurz gecacht (250ms).
+   */
+  public static boolean isDarkMode()
+  {
+    long now = System.currentTimeMillis();
+    if (darkModeCache != null && now - darkModeCacheTime < 250)
+      return darkModeCache.booleanValue();
+    boolean dark = false;
+    if (System.getProperty("os.name", "").toLowerCase().contains("mac"))
+    {
+      try
+      {
+        Process proc = new ProcessBuilder("defaults", "read", "-g", "AppleInterfaceStyle").start();
+        proc.getErrorStream().close();
+        int rc = proc.waitFor();
+        if (rc == 0)
+        {
+          String out = new String(proc.getInputStream().readAllBytes()).trim();
+          dark = out.equalsIgnoreCase("Dark");
+        }
+      }
+      catch (Exception e)
+      {
+        // Fallback unten
+      }
+    }
+    if (!System.getProperty("os.name", "").toLowerCase().contains("mac") || darkModeCache == null)
+    {
+      // Auf Nicht-Mac-Systemen (oder bei Fehler) Helligkeit pruefen.
+      // Auf macOS nur, wenn noch kein Cache-Wert existiert und der
+      // defaults-Aufruf fehlschlug: dann gilt das Ergebnis oben nicht.
+      try
+      {
+        RGB bg = GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_BACKGROUND).getRGB();
+        if (!System.getProperty("os.name", "").toLowerCase().contains("mac"))
+          dark = (bg.red + bg.green + bg.blue) / 3 < 128;
+      }
+      catch (Exception e)
+      {
+        // dark bleibt false
+      }
+    }
+    darkModeCache = Boolean.valueOf(dark);
+    darkModeCacheTime = now;
+    return dark;
+  }
+
+  private static Color themeColor(String key, RGB darkRgb, RGB lightRgb)
+  {
+    RGB rgb = isDarkMode() ? darkRgb : lightRgb;
+    return colorCache.computeIfAbsent(key + ":" + rgb, s -> new Color(GUI.getDisplay(), rgb));
+  }
+
+  /** Hintergrundfarbe passend zum aktuellen System-Theme. */
+  public static Color getThemeBackground()
+  {
+    return themeColor("theme.bg", new RGB(45, 45, 45), new RGB(255, 255, 255));
+  }
+
+  /** Vordergrundfarbe passend zum aktuellen System-Theme. */
+  public static Color getThemeForeground()
+  {
+    return themeColor("theme.fg", new RGB(235, 235, 235), new RGB(0, 0, 0));
+  }
+
+  /** Rahmenfarbe passend zum aktuellen System-Theme. */
+  public static Color getThemeBorder()
+  {
+    return themeColor("theme.border", new RGB(90, 90, 90), new RGB(180, 180, 180));
+  }
+
   /**
    * Liefert die Farbe, in der der angegebene Wert gezeichnet werden soll.
    * @param value der Wert.

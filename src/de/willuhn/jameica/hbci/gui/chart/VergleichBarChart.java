@@ -38,6 +38,7 @@ import de.willuhn.jameica.hbci.HBCI;
 import de.willuhn.jameica.hbci.Settings;
 import de.willuhn.jameica.hbci.rmi.EinnahmeAusgabeZeitraum;
 import de.willuhn.jameica.hbci.server.EinnahmeAusgabe;
+import de.willuhn.jameica.hbci.gui.ColorUtil;
 
 /**
  * Chart zum Anzeigen von 2 Serien: Einnahmen und Ausgaben.
@@ -68,8 +69,8 @@ public class VergleichBarChart extends AbstractChart
 
     ////////////////////////////////////////////////////////////////////////////
     // Farben des Charts
-    getChart().setBackground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_BACKGROUND));
-    getChart().setBackgroundInPlotArea(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_BACKGROUND));
+    getChart().setBackground(ColorUtil.getThemeBackground());
+    getChart().setBackgroundInPlotArea(ColorUtil.getThemeBackground());
     //
     ////////////////////////////////////////////////////////////////////////////
     
@@ -78,7 +79,7 @@ public class VergleichBarChart extends AbstractChart
     {
       ITitle title = getChart().getTitle();
       title.setText(this.getTitle());
-      title.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND));
+      title.setForeground(ColorUtil.getThemeForeground());
       title.setFont(Font.BOLD.getSWTFont());
     }
     //
@@ -91,14 +92,14 @@ public class VergleichBarChart extends AbstractChart
       legend.setFont(Font.SMALL.getSWTFont());
       legend.setVisible(true);
       legend.setPosition(SWT.RIGHT);
-      legend.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND));
+      legend.setForeground(ColorUtil.getThemeForeground());
     }
     //
     ////////////////////////////////////////////////////////////////////////////
 
     ////////////////////////////////////////////////////////////////////////////
     // Layout der Achsen
-    Color gray = GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_BORDER);
+    Color gray = ColorUtil.getThemeBorder();
     
     // X-Achse
     {
@@ -112,7 +113,7 @@ public class VergleichBarChart extends AbstractChart
 
       IAxisTick tick = axis.getTick();
       tick.setFormat(HBCI.DATEFORMAT);
-      tick.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND));
+      tick.setForeground(ColorUtil.getThemeForeground());
       
       axis.setCategorySeries(this.getCategoryNames());
       axis.enableCategory(true);
@@ -129,7 +130,7 @@ public class VergleichBarChart extends AbstractChart
       
       IAxisTick tick = axis.getTick();
       tick.setFormat(HBCI.DECIMALFORMAT);
-      tick.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND));
+      tick.setForeground(ColorUtil.getThemeForeground());
     }
     //
     ////////////////////////////////////////////////////////////////////////////
@@ -142,7 +143,7 @@ public class VergleichBarChart extends AbstractChart
       ISeriesLabel label = barSeries.getLabel();
       label.setFont(Font.SMALL.getSWTFont());
       label.setFormat(HBCI.DECIMALFORMAT.toPattern());
-      label.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND));
+      label.setForeground(ColorUtil.getThemeForeground());
       label.setVisible(true);
     }
     
@@ -154,7 +155,7 @@ public class VergleichBarChart extends AbstractChart
       ISeriesLabel label = barSeries.getLabel();
       label.setFont(Font.SMALL.getSWTFont());
       label.setFormat(HBCI.DECIMALFORMAT.toPattern());
-      label.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND));
+      label.setForeground(ColorUtil.getThemeForeground());
       label.setVisible(true);
     }
 

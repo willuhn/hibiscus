@@ -36,6 +36,7 @@ import de.willuhn.jameica.gui.util.SWTUtil;
 import de.willuhn.jameica.hbci.HBCI;
 import de.willuhn.logging.Logger;
 import de.willuhn.util.ColorGenerator;
+import de.willuhn.jameica.hbci.gui.ColorUtil;
 
 /**
  * Implementierung eines Balken-Diagramms.
@@ -64,8 +65,8 @@ public class BarChart extends AbstractChart
 
     ////////////////////////////////////////////////////////////////////////////
     // Farben des Charts
-    getChart().setBackground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_BACKGROUND));
-    getChart().setBackgroundInPlotArea(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_BACKGROUND));
+    getChart().setBackground(ColorUtil.getThemeBackground());
+    getChart().setBackgroundInPlotArea(ColorUtil.getThemeBackground());
     //
     ////////////////////////////////////////////////////////////////////////////
     
@@ -74,7 +75,7 @@ public class BarChart extends AbstractChart
     {
       ITitle title = getChart().getTitle();
       title.setText(this.getTitle());
-      title.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND));
+      title.setForeground(ColorUtil.getThemeForeground());
       title.setFont(Font.BOLD.getSWTFont());
     }
     //
@@ -82,7 +83,7 @@ public class BarChart extends AbstractChart
     
     ////////////////////////////////////////////////////////////////////////////
     // Layout der Achsen
-    Color gray = GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_BORDER);
+    Color gray = ColorUtil.getThemeBorder();
     
     // X-Achse
     {
@@ -93,7 +94,7 @@ public class BarChart extends AbstractChart
       grid.setStyle(LineStyle.DOT);
       grid.setForeground(gray);
 
-      axis.getTick().setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND));
+      axis.getTick().setForeground(ColorUtil.getThemeForeground());
     }
     
     // Y-Achse
@@ -107,7 +108,7 @@ public class BarChart extends AbstractChart
       
       IAxisTick tick = axis.getTick();
       tick.setFormat(HBCI.DECIMALFORMAT);
-      tick.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND));
+      tick.setForeground(ColorUtil.getThemeForeground());
     }
     //
     ////////////////////////////////////////////////////////////////////////////
@@ -168,7 +169,7 @@ public class BarChart extends AbstractChart
       ISeriesLabel label = barSeries.getLabel();
       label.setFont(Font.SMALL.getSWTFont());
       label.setFormat(HBCI.DECIMALFORMAT.toPattern()); // BUGZILLA 1123
-      label.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND));
+      label.setForeground(ColorUtil.getThemeForeground());
       label.setVisible(true);
       //
       //////////////////////////////////////////////////////////////////////////

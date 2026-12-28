@@ -40,6 +40,7 @@ import de.willuhn.jameica.hbci.HBCI;
 import de.willuhn.jameica.hbci.util.StringUtils;
 import de.willuhn.logging.Logger;
 import de.willuhn.util.ColorGenerator;
+import de.willuhn.jameica.hbci.gui.ColorUtil;
 
 /**
  * Implementierung eines Linien-Diagramms.
@@ -153,8 +154,8 @@ public class LineChart extends AbstractChart<LineChartData>
 
     ////////////////////////////////////////////////////////////////////////////
     // Farben des Charts
-    this.getChart().setBackground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_BACKGROUND));
-    this.getChart().setBackgroundInPlotArea(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_BACKGROUND));
+    this.getChart().setBackground(ColorUtil.getThemeBackground());
+    this.getChart().setBackgroundInPlotArea(ColorUtil.getThemeBackground());
     //
     ////////////////////////////////////////////////////////////////////////////
     
@@ -163,7 +164,7 @@ public class LineChart extends AbstractChart<LineChartData>
     {
       ITitle title = getChart().getTitle();
       title.setText(this.getTitle());
-      title.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND));
+      title.setForeground(ColorUtil.getThemeForeground());
       title.setFont(Font.BOLD.getSWTFont());
     }
     //
@@ -175,14 +176,14 @@ public class LineChart extends AbstractChart<LineChartData>
       ILegend legend = getChart().getLegend();
       legend.setFont(Font.SMALL.getSWTFont());
       legend.setPosition(SWT.RIGHT);
-      legend.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND));
+      legend.setForeground(ColorUtil.getThemeForeground());
     }
     //
     ////////////////////////////////////////////////////////////////////////////
 
     ////////////////////////////////////////////////////////////////////////////
     // Layout der Achsen
-    Color gray = GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_BORDER);
+    Color gray = ColorUtil.getThemeBorder();
     
     // X-Achse
     {
@@ -196,7 +197,7 @@ public class LineChart extends AbstractChart<LineChartData>
 
       IAxisTick tick = axis.getTick();
       tick.setFormat(HBCI.DATEFORMAT);
-      tick.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND));
+      tick.setForeground(ColorUtil.getThemeForeground());
     }
     
     // Y-Achse
@@ -210,7 +211,7 @@ public class LineChart extends AbstractChart<LineChartData>
       
       IAxisTick tick = axis.getTick();
       tick.setFormat(HBCI.DECIMALFORMAT);
-      tick.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND));
+      tick.setForeground(ColorUtil.getThemeForeground());
     }
     //
     ////////////////////////////////////////////////////////////////////////////
