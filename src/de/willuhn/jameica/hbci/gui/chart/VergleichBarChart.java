@@ -68,8 +68,8 @@ public class VergleichBarChart extends AbstractChart
 
     ////////////////////////////////////////////////////////////////////////////
     // Farben des Charts
-    getChart().setBackground(GUI.getDisplay().getSystemColor(SWT.COLOR_WHITE));
-    getChart().setBackgroundInPlotArea(GUI.getDisplay().getSystemColor(SWT.COLOR_WHITE));
+    getChart().setBackground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_BACKGROUND));
+    getChart().setBackgroundInPlotArea(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_BACKGROUND));
     //
     ////////////////////////////////////////////////////////////////////////////
     
@@ -78,7 +78,7 @@ public class VergleichBarChart extends AbstractChart
     {
       ITitle title = getChart().getTitle();
       title.setText(this.getTitle());
-      title.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_DARK_GRAY));
+      title.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND));
       title.setFont(Font.BOLD.getSWTFont());
     }
     //
@@ -91,14 +91,14 @@ public class VergleichBarChart extends AbstractChart
       legend.setFont(Font.SMALL.getSWTFont());
       legend.setVisible(true);
       legend.setPosition(SWT.RIGHT);
-      legend.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_DARK_GRAY));
+      legend.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND));
     }
     //
     ////////////////////////////////////////////////////////////////////////////
 
     ////////////////////////////////////////////////////////////////////////////
     // Layout der Achsen
-    Color gray = getColor(new RGB(234,234,234));
+    Color gray = GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_BORDER);
     
     // X-Achse
     {
@@ -112,7 +112,7 @@ public class VergleichBarChart extends AbstractChart
 
       IAxisTick tick = axis.getTick();
       tick.setFormat(HBCI.DATEFORMAT);
-      tick.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_DARK_GRAY));
+      tick.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND));
       
       axis.setCategorySeries(this.getCategoryNames());
       axis.enableCategory(true);
@@ -129,7 +129,7 @@ public class VergleichBarChart extends AbstractChart
       
       IAxisTick tick = axis.getTick();
       tick.setFormat(HBCI.DECIMALFORMAT);
-      tick.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_DARK_GRAY));
+      tick.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND));
     }
     //
     ////////////////////////////////////////////////////////////////////////////
@@ -142,7 +142,7 @@ public class VergleichBarChart extends AbstractChart
       ISeriesLabel label = barSeries.getLabel();
       label.setFont(Font.SMALL.getSWTFont());
       label.setFormat(HBCI.DECIMALFORMAT.toPattern());
-      label.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_BLACK));
+      label.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND));
       label.setVisible(true);
     }
     
@@ -154,7 +154,7 @@ public class VergleichBarChart extends AbstractChart
       ISeriesLabel label = barSeries.getLabel();
       label.setFont(Font.SMALL.getSWTFont());
       label.setFormat(HBCI.DECIMALFORMAT.toPattern());
-      label.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_BLACK));
+      label.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND));
       label.setVisible(true);
     }
 

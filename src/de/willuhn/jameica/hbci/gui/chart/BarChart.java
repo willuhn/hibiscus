@@ -64,8 +64,8 @@ public class BarChart extends AbstractChart
 
     ////////////////////////////////////////////////////////////////////////////
     // Farben des Charts
-    getChart().setBackground(GUI.getDisplay().getSystemColor(SWT.COLOR_WHITE));
-    getChart().setBackgroundInPlotArea(GUI.getDisplay().getSystemColor(SWT.COLOR_WHITE));
+    getChart().setBackground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_BACKGROUND));
+    getChart().setBackgroundInPlotArea(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_BACKGROUND));
     //
     ////////////////////////////////////////////////////////////////////////////
     
@@ -74,7 +74,7 @@ public class BarChart extends AbstractChart
     {
       ITitle title = getChart().getTitle();
       title.setText(this.getTitle());
-      title.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_BLACK));
+      title.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND));
       title.setFont(Font.BOLD.getSWTFont());
     }
     //
@@ -82,7 +82,7 @@ public class BarChart extends AbstractChart
     
     ////////////////////////////////////////////////////////////////////////////
     // Layout der Achsen
-    Color gray = getColor(new RGB(230,230,230));
+    Color gray = GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_BORDER);
     
     // X-Achse
     {
@@ -93,7 +93,7 @@ public class BarChart extends AbstractChart
       grid.setStyle(LineStyle.DOT);
       grid.setForeground(gray);
 
-      axis.getTick().setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_BLACK));
+      axis.getTick().setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND));
     }
     
     // Y-Achse
@@ -107,7 +107,7 @@ public class BarChart extends AbstractChart
       
       IAxisTick tick = axis.getTick();
       tick.setFormat(HBCI.DECIMALFORMAT);
-      tick.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_BLACK));
+      tick.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND));
     }
     //
     ////////////////////////////////////////////////////////////////////////////
@@ -168,7 +168,7 @@ public class BarChart extends AbstractChart
       ISeriesLabel label = barSeries.getLabel();
       label.setFont(Font.SMALL.getSWTFont());
       label.setFormat(HBCI.DECIMALFORMAT.toPattern()); // BUGZILLA 1123
-      label.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_BLACK));
+      label.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_WIDGET_FOREGROUND));
       label.setVisible(true);
       //
       //////////////////////////////////////////////////////////////////////////
