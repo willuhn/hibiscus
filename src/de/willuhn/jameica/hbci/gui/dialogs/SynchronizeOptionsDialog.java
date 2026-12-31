@@ -18,6 +18,8 @@ import java.util.Map;
 import java.util.Map.Entry;
 
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.layout.GridData;
+import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Listener;
@@ -33,6 +35,7 @@ import de.willuhn.jameica.gui.parts.Button;
 import de.willuhn.jameica.gui.parts.ButtonArea;
 import de.willuhn.jameica.gui.util.Color;
 import de.willuhn.jameica.gui.util.Container;
+import de.willuhn.jameica.gui.util.Font;
 import de.willuhn.jameica.gui.util.SimpleContainer;
 import de.willuhn.jameica.hbci.HBCI;
 import de.willuhn.jameica.hbci.MetaKey;
@@ -65,6 +68,8 @@ public class SynchronizeOptionsDialog extends AbstractDialog
   private final static I18N i18n = Application.getPluginLoader().getPlugin(HBCI.class).getResources().getI18N();
   
   private final static int WINDOW_WIDTH = 500;
+  private final static String DATAKEY_META_NAME = "jameica.custom-property.meta-name";
+  private final static String DATAKEY_WRAPPED_LABEL = "jameica.custom-property.wrapped-label";
   
   private Konto konto                   = null;
   private boolean offline               = false;
@@ -139,9 +144,27 @@ public class SynchronizeOptionsDialog extends AbstractDialog
     if (name.endsWith("(true/false)"))
     {
       String newName = name.replace("(true/false)","").trim();
-      String value = konto.getMeta(newName,null);
+      String label = newName;
+      String metaName = newName;
+      // Optionale Form "Meta-Schluessel|Anzeigename" fuer eine andere Checkbox-Beschriftung.
+      int labelSeparator = newName.indexOf('|');
+      if (labelSeparator >= 0)
+      {
+        metaName = newName.substring(0,labelSeparator).trim();
+        label = newName.substring(labelSeparator + 1).trim();
+      }
+      String value = konto.getMeta(metaName,null);
       t = new CheckboxInput(value != null && Boolean.valueOf(value).booleanValue());
-      t.setName(newName);
+      if (labelSeparator >= 0)
+        t.setData(DATAKEY_WRAPPED_LABEL,label);
+      else
+        t.setName(label);
+      t.setData(DATAKEY_META_NAME,metaName);
+    }
+    else if (name.endsWith("(label)"))
+    {
+      // Reine Infozeile, kein Eingabefeld und kein Meta-Schluessel
+      t = new LabelInput(name.replace("(label)","").trim());
     }
     else if (name.endsWith("(pwd)") || name.endsWith("(password)"))
     {
@@ -213,8 +236,12 @@ public class SynchronizeOptionsDialog extends AbstractDialog
           {
             for (Input prop:l)
             {
+              if (prop instanceof LabelInput)
+                continue; // Reine Infozeilen nicht als Konto-Metadaten speichern
               Object value = prop.getValue();
-              konto.setMeta(prop.getName(),value != null ? value.toString() : null);
+              Object metaName = prop.getData(DATAKEY_META_NAME);
+              String name = metaName != null ? metaName.toString() : prop.getName();
+              konto.setMeta(name,value != null ? value.toString() : null);
             }
           }
         }
@@ -282,7 +309,19 @@ public class SynchronizeOptionsDialog extends AbstractDialog
         group.addHeadline(i18n.tr("Erweiterte Einstellungen: {0}",e.getKey().getName()));
         for (Input prop:e.getValue())
         {
-          group.addInput(prop);
+          if (prop instanceof LabelInput)
+          {
+            // Infozeile ohne Eingabefeld, umbruchfaehig darstellen
+            group.addText(prop.getValue() != null ? prop.getValue().toString() : "",true);
+          }
+          else if (prop.getData(DATAKEY_WRAPPED_LABEL) != null)
+          {
+            addWrappedCheckbox(group,prop);
+          }
+          else
+          {
+            group.addInput(prop);
+          }
         }
       }
     }
@@ -302,6 +341,49 @@ public class SynchronizeOptionsDialog extends AbstractDialog
     getShell().setMinimumSize(getShell().computeSize(WINDOW_WIDTH,SWT.DEFAULT));
   }
   
+  /**
+   * Zeichnet eine Checkbox mit umbruchfaehigem Text.
+   * @param group der Container.
+   * @param input die Checkbox.
+   */
+  private void addWrappedCheckbox(Container group, Input input)
+  {
+    Object label = input.getData(DATAKEY_WRAPPED_LABEL);
+    if (label == null)
+    {
+      group.addInput(input);
+      return;
+    }
+
+    Composite row = new Composite(group.getComposite(),SWT.NONE);
+    GridData rowGrid = new GridData(GridData.FILL_HORIZONTAL);
+    rowGrid.horizontalSpan = 2;
+    rowGrid.grabExcessHorizontalSpace = true;
+    row.setLayoutData(rowGrid);
+
+    GridLayout layout = new GridLayout(1,false);
+    layout.marginHeight = 0;
+    layout.marginWidth = 0;
+    row.setLayout(layout);
+
+    final org.eclipse.swt.widgets.Button checkbox =
+      new org.eclipse.swt.widgets.Button(row,SWT.CHECK | SWT.WRAP);
+    checkbox.setSelection(Boolean.TRUE.equals(input.getValue()));
+    checkbox.setText(label.toString());
+    checkbox.setFont(Font.DEFAULT.getSWTFont());
+    GridData checkboxGrid = new GridData(GridData.FILL_HORIZONTAL);
+    checkboxGrid.widthHint = WINDOW_WIDTH - 100;
+    checkboxGrid.grabExcessHorizontalSpace = true;
+    checkboxGrid.heightHint = checkbox.computeSize(checkboxGrid.widthHint,SWT.DEFAULT).y;
+    checkbox.setLayoutData(checkboxGrid);
+    checkbox.addListener(SWT.Selection,new Listener() {
+      public void handleEvent(Event event)
+      {
+        input.setValue(Boolean.valueOf(checkbox.getSelection()));
+      }
+    });
+  }
+
   /**
    * Liefert eine Checkbox fuer die Aktivierung der Synchronisierung der Salden.
    * @return Checkbox.
