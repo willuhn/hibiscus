@@ -88,6 +88,7 @@ public class SynchronizeOptions implements Serializable
            getSyncKontoauszuege() ||
            getSyncKontoauszuegePdf() ||
            getSyncSepaDauerauftraege() ||
+           getSyncSepaTerminUeberweisungen() ||
            getSyncAuslandsUeberweisungen() ||
            getSyncSepaLastschriften();
   }
@@ -102,6 +103,7 @@ public class SynchronizeOptions implements Serializable
     this.setSyncKontoauszuege(status);
     this.setSyncKontoauszuegePdf(status);
     this.setSyncSepaDauerauftraege(status);
+    this.setSyncSepaTerminUeberweisungen(status);
     this.setSyncAuslandsUeberweisungen(status);
     this.setSyncSepaLastschriften(status);
   }
@@ -154,6 +156,15 @@ public class SynchronizeOptions implements Serializable
   public boolean getSyncSepaDauerauftraege()
   {
     return !this.disabled && !this.offline && settings.getBoolean("sync.konto." + id + ".sepadauer",settings.getBoolean("sync.konto.default.sepadauer",false));
+  }
+
+  /**
+   * Prueft, ob SEPA-Termin-Ueberweisungen abgerufen werden sollen.
+   * @return true, wenn sie abgerufen werden sollen.
+   */
+  public boolean getSyncSepaTerminUeberweisungen()
+  {
+    return !this.disabled && !this.offline && settings.getBoolean("sync.konto." + id + ".sepa.termin",settings.getBoolean("sync.konto.default.sepa.termin",false));
   }
 
   /**
@@ -251,6 +262,15 @@ public class SynchronizeOptions implements Serializable
   public void setSyncSepaDauerauftraege(boolean b)
   {
     settings.setAttribute("sync.konto." + id + ".sepadauer",b);
+  }
+
+  /**
+   * Legt fest, ob SEPA-Termin-Ueberweisungen abgerufen werden sollen.
+   * @param b true, wenn sie abgerufen werden sollen.
+   */
+  public void setSyncSepaTerminUeberweisungen(boolean b)
+  {
+    settings.setAttribute("sync.konto." + id + ".sepa.termin",b);
   }
   
   /**

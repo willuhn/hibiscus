@@ -13,6 +13,8 @@ package de.willuhn.jameica.hbci.gui.controller;
 import java.rmi.RemoteException;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -55,6 +57,7 @@ import de.willuhn.jameica.hbci.rmi.HibiscusTransfer;
 import de.willuhn.jameica.hbci.rmi.Konto;
 import de.willuhn.jameica.hbci.rmi.Terminable;
 import de.willuhn.jameica.hbci.server.AuslandsUeberweisungTyp;
+import de.willuhn.jameica.hbci.server.DBPropertyUtil;
 import de.willuhn.jameica.hbci.synchronize.jobs.SynchronizeJobSepaUeberweisung;
 import de.willuhn.jameica.messaging.StatusBarMessage;
 import de.willuhn.jameica.reminder.ReminderInterval;
@@ -74,6 +77,7 @@ public class AuslandsUeberweisungControl extends AbstractControl
   private AuslandsUeberweisungList list      = null;
 
   private AuslandsUeberweisung transfer      = null;
+  private Map<String,String> bankBaseline     = null;
   
   // Eingabe-Felder
   private KontoInput kontoAuswahl            = null;
@@ -120,12 +124,28 @@ public class AuslandsUeberweisungControl extends AbstractControl
     Object o = getCurrentObject();
     if (o instanceof AuslandsUeberweisung)
     {
-      this.transfer = (AuslandsUeberweisung) o;
+      AuslandsUeberweisung current = (AuslandsUeberweisung) o;
+      boolean bankauftrag = current.getOrderID() != null || current.getMeta("transfer.bank.anonymous",null) != null ||
+          Boolean.parseBoolean(current.getMeta("transfer.bank.submitted",null));
+      this.transfer = bankauftrag && !current.isNewObject() ?
+          Settings.getDBService().createObject(AuslandsUeberweisung.class,current.getID()) : current;
+      if (bankauftrag && current.canChange())
+      {
+        this.bankBaseline = new LinkedHashMap<String,String>();
+        for (String field : new String[] {"name", "iban", "bic", "usage", "amount", "date"})
+          this.bankBaseline.put(field,this.transfer.getMeta("transfer.bank." + field,null));
+      }
       return this.transfer;
     }
-    
+
     this.transfer = (AuslandsUeberweisung) Settings.getDBService().createObject(AuslandsUeberweisung.class,null);
     return this.transfer;
+  }
+
+  private boolean isEditable() throws RemoteException
+  {
+    AuslandsUeberweisung u = getTransfer();
+    return !u.ausgefuehrt() || u.canChange();
   }
   
   /**
@@ -180,7 +200,7 @@ public class AuslandsUeberweisungControl extends AbstractControl
     empfName = new AddressInput(getTransfer().getGegenkontoName(), AddressFilter.FOREIGN);
     empfName.setMandatory(true);
     empfName.addListener(new EmpfaengerListener());
-    empfName.setEnabled(!getTransfer().ausgefuehrt());
+    empfName.setEnabled(isEditable());
     return empfName;
   }
 
@@ -197,7 +217,7 @@ public class AuslandsUeberweisungControl extends AbstractControl
 
     empfkto = new IBANInput(getTransfer().getGegenkontoNummer(),this.getEmpfaengerBic());
     empfkto.setMandatory(true);
-    empfkto.setEnabled(!getTransfer().ausgefuehrt());
+    empfkto.setEnabled(isEditable());
     return empfkto;
   }
 
@@ -211,7 +231,7 @@ public class AuslandsUeberweisungControl extends AbstractControl
     if (this.bic == null)
     {
       this.bic = new BICInput(getTransfer().getGegenkontoBLZ());
-      this.bic.setEnabled(!getTransfer().ausgefuehrt());
+      this.bic.setEnabled(isEditable());
     }
     return this.bic;
   }
@@ -280,7 +300,7 @@ public class AuslandsUeberweisungControl extends AbstractControl
     if (zweck != null)
       return zweck;
     zweck = new ZweckInput(getTransfer().getZweck(),this.getZweckPreview());
-    zweck.setEnabled(!getTransfer().ausgefuehrt());
+    zweck.setEnabled(isEditable());
     return zweck;
   }
   
@@ -317,7 +337,7 @@ public class AuslandsUeberweisungControl extends AbstractControl
     Konto k = t.getKonto();
     betrag.setComment(k == null ? HBCIProperties.CURRENCY_DEFAULT_DE : k.getWaehrung());
     betrag.setMandatory(true);
-    betrag.setEnabled(!getTransfer().ausgefuehrt());
+    betrag.setEnabled(isEditable());
     
     return betrag;
   }
@@ -333,6 +353,7 @@ public class AuslandsUeberweisungControl extends AbstractControl
       return this.termin;
     
     this.termin = new TerminInput((Terminable) getTransfer());
+    this.termin.setEnabled(isEditable());
     this.termin.setName(this.termin.getName() + "  "); // ein kleines bisschen extra Platz lassen, damit auch "Ausführungstermin" hin passt
     this.termin.addListener(new Listener() {
       public void handleEvent(Event event)
@@ -458,6 +479,142 @@ public class AuslandsUeberweisungControl extends AbstractControl
   }
   
   /**
+   * Uebernimmt Maskeneingaben in eine unabhaengige, nicht gespeicherte Kopie des Bankauftrags.
+   * @return der vorbereitete Auftrag.
+   * @throws ApplicationException bei ungueltigen Eingaben oder Datenbankfehlern.
+   */
+  public AuslandsUeberweisung getBankDraft() throws ApplicationException
+  {
+    try
+    {
+      AuslandsUeberweisung original = getTransfer();
+      if (!original.canChange())
+        throw new ApplicationException(i18n.tr("Der Bankauftrag kann nicht ge\u00e4ndert werden. " +
+            "Bitte zuerst die Terminauftr\u00e4ge abrufen."));
+      AuslandsUeberweisung draft = Settings.getDBService().createObject(AuslandsUeberweisung.class,original.getID());
+      String name = getEmpfaengerName().getText();
+      String iban = (String) getEmpfaengerKonto().getValue();
+      String bic = (String) getEmpfaengerBic().getValue();
+      String usage = (String) getZweck().getValue();
+      Double amount = (Double) getBetrag().getValue();
+      Date date = (Date) getTermin().getValue();
+
+      if (!Objects.equals(name,draft.getGegenkontoName()))
+      {
+        if (name == null || name.trim().isEmpty())
+          throw new ApplicationException(i18n.tr("Bitte geben Sie den Namen des Kontoinhabers des Gegenkontos ein"));
+        HBCIProperties.checkLength(name,HBCIProperties.HBCI_SEPATRANSFER_USAGE_MAXLENGTH);
+        HBCIProperties.checkChars(name,HBCIProperties.HBCI_SEPA_VALIDCHARS);
+      }
+      if (!Objects.equals(iban,draft.getGegenkontoNummer()))
+      {
+        if (iban == null || iban.trim().isEmpty())
+          throw new ApplicationException(i18n.tr("Bitte geben Sie die IBAN des Gegenkontos ein"));
+        HBCIProperties.checkChars(iban,HBCIProperties.HBCI_IBAN_VALIDCHARS);
+        HBCIProperties.checkLength(iban,HBCIProperties.HBCI_IBAN_MAXLENGTH);
+        HBCIProperties.checkIBAN(iban);
+      }
+      if (!Objects.equals(bic,draft.getGegenkontoBLZ()) && bic != null && !bic.trim().isEmpty())
+        HBCIProperties.checkBIC(bic);
+      if (!Objects.equals(usage,draft.getZweck()))
+      {
+        HBCIProperties.checkLength(usage,HBCIProperties.HBCI_SEPATRANSFER_USAGE_MAXLENGTH);
+        HBCIProperties.checkChars(usage,HBCIProperties.HBCI_SEPA_VALIDCHARS);
+      }
+      if (amount == null || !Double.isFinite(amount) || amount <= 0)
+        throw new ApplicationException(i18n.tr("Bitte geben Sie einen g\u00fcltigen Betrag ein."));
+      if (date == null)
+        throw new ApplicationException(i18n.tr("Bitte w\u00e4hlen Sie einen Termin aus"));
+
+      draft.setBankBaseline(this.bankBaseline);
+      draft.setGegenkontoName(name);
+      draft.setGegenkontoNummer(iban);
+      draft.setGegenkontoBLZ(bic);
+      draft.setZweck(usage);
+      draft.setBetrag(amount);
+      draft.setTermin(date);
+      return draft;
+    }
+    catch (RemoteException e)
+    {
+      throw new ApplicationException(i18n.tr("Fehler beim Pr\u00fcfen des Auftrags."),e);
+    }
+  }
+
+  /**
+   * Speichert nur die lokalen Zusatzoptionen eines Bankauftrags.
+   * @param draft der vorbereitete Auftrag.
+   * @throws ApplicationException bei einem Speicherfehler.
+   */
+  public void storeBankOptions(AuslandsUeberweisung draft) throws ApplicationException
+  {
+    try
+    {
+      draft.transactionBegin();
+      this.storeTransferOptions(draft,draft.getKonto(),(AuslandsUeberweisungTyp) getTyp().getValue(),
+          draft.getGegenkontoNummer(),draft.getGegenkontoName(),draft.getGegenkontoBLZ());
+      draft.transactionCommit();
+    }
+    catch (Exception e)
+    {
+      try
+      {
+        draft.transactionRollback();
+      }
+      catch (RemoteException rollback)
+      {
+        e.addSuppressed(rollback);
+      }
+      DBPropertyUtil.invalidateCache(DBPropertyUtil.Prefix.META,"aueberweisung");
+      DBPropertyUtil.invalidateCache(DBPropertyUtil.Prefix.META,"konto");
+      if (e instanceof ApplicationException)
+        throw (ApplicationException) e;
+      throw new ApplicationException(i18n.tr("Fehlgeschlagen: {0}",e.getMessage()),e);
+    }
+  }
+
+  private void storeTransferOptions(AuslandsUeberweisung t, Konto k, AuslandsUeberweisungTyp typ,
+      String kto, String name, String bic) throws Exception
+  {
+    //////////////////////////////////////////////////////////////////
+    // Reminder-Intervall speichern
+    ReminderIntervalInput input = this.getReminderInterval();
+    if (input.containsInterval())
+      ReminderUtil.apply(t,(ReminderInterval) input.getValue(), input.getEnd());
+    //
+    //////////////////////////////////////////////////////////////////
+
+    //////////////////////////////////////////////////////////////////
+    // Adresse übernehmen
+    {
+      final Boolean store = (Boolean) getStoreEmpfaenger().getValue();
+      this.aUpdate.setCreate(store.booleanValue());
+      HibiscusAddress e = (HibiscusAddress) Settings.getDBService().createObject(HibiscusAddress.class,null);
+      e.setIban(kto);
+      e.setName(name);
+      e.setBic(bic);
+      this.aUpdate.handleAction(e);
+    }
+    //
+    //////////////////////////////////////////////////////////////////
+
+    //////////////////////////////////////////////////////////////////
+    // Vorauswahl des Auftragstyps
+    final boolean save = ((Boolean) getSaveTyp().getValue()).booleanValue();
+    MetaKey.UEBERWEISUNG_TYP_SAVE.set(k,Boolean.toString(save));
+    if (save)
+    {
+      final String ct = MetaKey.UEBERWEISUNG_TYP.get(k);
+      if (typ != null && !Objects.equals(ct,typ.name()))
+      {
+        MetaKey.UEBERWEISUNG_TYP.set(k,typ.name());
+        Logger.info("task preset type changed for konto " + k.getID() + ": " + typ + " (was: " + ct + ")");
+      }
+    }
+
+  }
+
+  /**
    * Speichert den Geld-Transfer.
    * @return true, wenn das Speichern erfolgreich war, sonst false.
    */
@@ -468,8 +625,10 @@ public class AuslandsUeberweisungControl extends AbstractControl
     try
     {
       t = this.getTransfer();
-      if (t.ausgefuehrt()) // BUGZILLA 1197
+      if (t.ausgefuehrt() && t.getOrderID() == null) // BUGZILLA 1197
         return true;
+      if (t.getOrderID() != null && !t.canChange())
+        throw new ApplicationException(i18n.tr("Der Bankauftrag kann nicht ge\u00e4ndert werden. Bitte zuerst die Terminauftr\u00e4ge abrufen."));
       
       t.transactionBegin();
 
@@ -498,41 +657,7 @@ public class AuslandsUeberweisungControl extends AbstractControl
       
       t.store();
 
-      //////////////////////////////////////////////////////////////////
-      // Reminder-Intervall speichern
-      ReminderIntervalInput input = this.getReminderInterval();
-      if (input.containsInterval())
-        ReminderUtil.apply(t,(ReminderInterval) input.getValue(), input.getEnd());
-      //
-      //////////////////////////////////////////////////////////////////
-
-      //////////////////////////////////////////////////////////////////
-      // Adresse übernehmen
-      {
-        final Boolean store = (Boolean) getStoreEmpfaenger().getValue();
-        this.aUpdate.setCreate(store.booleanValue());
-        HibiscusAddress e = (HibiscusAddress) Settings.getDBService().createObject(HibiscusAddress.class,null);
-        e.setIban(kto);
-        e.setName(name);
-        e.setBic(bic);
-        this.aUpdate.handleAction(e);
-      }
-      //
-      //////////////////////////////////////////////////////////////////
-      
-      //////////////////////////////////////////////////////////////////
-      // Vorauswahl des Auftragstyps
-      final boolean save = ((Boolean) getSaveTyp().getValue()).booleanValue();
-      MetaKey.UEBERWEISUNG_TYP_SAVE.set(k,Boolean.toString(save));
-      if (save)
-      {
-        final String ct = MetaKey.UEBERWEISUNG_TYP.get(k);
-        if (typ != null && !Objects.equals(ct,typ.name()))
-        {
-          MetaKey.UEBERWEISUNG_TYP.set(k,typ.name());
-          Logger.info("task preset type changed for konto " + k.getID() + ": " + typ + " (was: " + ct + ")");
-        }
-      }
+      this.storeTransferOptions(t,k,typ,kto,name,bic);
 
       GUI.getStatusBar().setSuccessText(i18n.tr("Auftrag gespeichert"));
       t.transactionCommit();
@@ -606,7 +731,10 @@ public class AuslandsUeberweisungControl extends AbstractControl
           return;
 
         t.setKonto(k);
-        
+        if (t.getOrderID() != null || t.getMeta("transfer.bank.anonymous",null) != null ||
+            Boolean.parseBoolean(t.getMeta("transfer.bank.submitted",null)))
+          return;
+
         ///////////////////////////////////////////////////////////////////////
         // Automatische Auswahl der Auftragsart
         

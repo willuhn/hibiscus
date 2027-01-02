@@ -120,8 +120,12 @@ public abstract class AbstractPrintSupportSepaTransfer<T extends BaseUeberweisun
         table.add(new TextPrint(termin == null ? "-" : HBCI.DATEFORMAT.format(termin),fontNormal));
         
         Date ausgefuehrt = a.getAusfuehrungsdatum();
-        table.add(new TextPrint(i18n.tr(bankSide ? "Eingereicht" : "Ausgeführt"),fontNormal));
-        if (ausgefuehrt != null)
+        String bankStatus = bankStatus(a);
+        table.add(new TextPrint(bankStatus != null ? i18n.tr("Status") :
+            i18n.tr(bankSide ? "Eingereicht" : "Ausgeführt"),fontNormal));
+        if (bankStatus != null)
+          table.add(new TextPrint(bankStatus,fontBold));
+        else if (ausgefuehrt != null)
           table.add(new TextPrint(HBCI.DATEFORMAT.format(ausgefuehrt),fontBold));
         else
           table.add(new TextPrint(a.ausgefuehrt() ? "Ja" : "Nein",fontBold));

@@ -30,6 +30,8 @@ import de.willuhn.util.I18N;
  */
 public class AuslandsUeberweisungImpl extends AbstractBaseUeberweisungImpl implements AuslandsUeberweisung
 {
+  private final ThreadLocal<Boolean> storingBankSnapshot = new ThreadLocal<Boolean>();
+  private java.util.Map<String,String> bankBaseline;
   private final static transient I18N i18n = Application.getPluginLoader().getPlugin(HBCI.class).getResources().getI18N();
 
   /**
@@ -44,6 +46,72 @@ public class AuslandsUeberweisungImpl extends AbstractBaseUeberweisungImpl imple
    */
   protected String getTableName() {
     return "aueberweisung";
+  }
+
+  @Override
+  public String getOrderID() throws RemoteException
+  {
+    return this.getMeta("transfer.bank.orderid",null);
+  }
+
+  @Override
+  public void setOrderID(String id) throws RemoteException
+  {
+    this.setMeta("transfer.bank.orderid",id);
+  }
+
+  @Override
+  public boolean canChange() throws RemoteException
+  {
+    return getOrderID() != null && Boolean.parseBoolean(getMeta("transfer.bank.change",null));
+  }
+
+  @Override
+  public boolean canDelete() throws RemoteException
+  {
+    return getOrderID() != null && Boolean.parseBoolean(getMeta("transfer.bank.delete",null));
+  }
+
+  @Override
+  public void setBankBaseline(java.util.Map<String,String> baseline) throws RemoteException
+  {
+    this.bankBaseline = baseline == null ? null : new java.util.HashMap<String,String>(baseline);
+  }
+
+  @Override
+  public java.util.Map<String,String> getBankBaseline() throws RemoteException
+  {
+    return this.bankBaseline == null ? null : new java.util.HashMap<String,String>(this.bankBaseline);
+  }
+
+  @Override
+  protected boolean allowExecutedModification() throws RemoteException
+  {
+    return getOrderID() != null || getMeta("transfer.bank.anonymous",null) != null;
+  }
+
+  @Override
+  protected boolean markingExecuted()
+  {
+    return Boolean.TRUE.equals(this.storingBankSnapshot.get()) || super.markingExecuted();
+  }
+
+  @Override
+  public void storeBankSnapshot() throws RemoteException, ApplicationException
+  {
+    if (!this.allowExecutedModification() || (!this.isNewObject() && !this.ausgefuehrt()))
+      throw new ApplicationException(i18n.tr("Kein vorgemerkter Bankauftrag"));
+    try
+    {
+      this.storingBankSnapshot.set(Boolean.TRUE);
+      if (this.isNewObject())
+        this.setAttribute("ausgefuehrt",Integer.valueOf(1));
+      this.store();
+    }
+    finally
+    {
+      this.storingBankSnapshot.remove();
+    }
   }
 
   /**

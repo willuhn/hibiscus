@@ -79,7 +79,7 @@ public abstract class AbstractBaseUeberweisungImpl extends AbstractHibiscusTrans
   {
 		try
 		{
-			if (!this.markingExecuted() && this.ausgefuehrt())
+			if (!this.markingExecuted() && this.ausgefuehrt() && !this.allowExecutedModification())
 				throw new ApplicationException(i18n.tr("Auftrag wurde bereits ausgeführt und kann daher nicht mehr geändert werden."));
 		}
 		catch (RemoteException e)
@@ -88,6 +88,16 @@ public abstract class AbstractBaseUeberweisungImpl extends AbstractHibiscusTrans
 			throw new ApplicationException(i18n.tr("Fehler beim Prüfen des Auftrags."));
 		}
 		super.updateCheck();
+  }
+
+  /**
+   * Bankseitig vorgemerkte Auftraege koennen bearbeitet werden.
+   * @return true, wenn eine Aenderung erlaubt ist.
+   * @throws RemoteException
+   */
+  protected boolean allowExecutedModification() throws RemoteException
+  {
+    return false;
   }
 
   /**

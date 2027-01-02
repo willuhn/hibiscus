@@ -59,6 +59,21 @@ public class BPDUtil
      * Query fuer die Suche nach den BPD-Parametern fuer die Bearbeitung von Dauerauftraegen.
      */
     DauerEdit("DauerSEPAEdit","HKCDN"),
+
+    /**
+     * Query fuer die Suche nach den BPD-Parametern fuer den Abruf von Termin-Ueberweisungen.
+     */
+    TerminList("TermUebSEPAList","HKCSB"),
+
+    /**
+     * Query fuer die Suche nach den BPD-Parametern fuer die Bearbeitung von Termin-Ueberweisungen.
+     */
+    TerminEdit("TermUebSEPAEdit","HKCSA"),
+
+    /**
+     * Query fuer die Suche nach den BPD-Parametern fuer das Loeschen von Termin-Ueberweisungen.
+     */
+    TerminDelete("TermUebSEPADel","HKCSL"),
     
     /**
      * Query fuer die Suche nach den BPD-Parametern fuer den Abruf der Kontoauszuege.
@@ -504,6 +519,28 @@ public class BPDUtil
       }
       //
       //////////////////////////////////////////////////////////////////////////
+
+      // Bestehende Caches enthalten die neu aufgenommenen Parameter erst nach einem erneuten Befuellen.
+      if (prefix == Prefix.BPD && !expired && !newVersion)
+      {
+        for (String name : data.stringPropertyNames())
+        {
+          if (!name.endsWith(".SegHead.version") ||
+              !(name.contains(".TermUebSEPAListPar") || name.contains(".TermUebSEPAEditPar") ||
+                name.contains(".TermUebSEPADelPar")))
+            continue;
+          for (String customerId : HBCIProperties.getCustomerIDs(passport))
+          {
+            if (DBPropertyUtil.get(prefix,createScope(blz,customerId),null,name,null) == null)
+            {
+              expired = true;
+              break;
+            }
+          }
+          if (expired)
+            break;
+        }
+      }
 
       Logger.info(prefix + " cache update state [expired: " + expired + ", new version: " + newVersion + "]");
       if (!expired && !newVersion)

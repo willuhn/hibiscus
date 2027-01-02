@@ -4,7 +4,7 @@
 	</p>
 	
 	<p>
-		In dieser Liste sehen Sie alle von Ihnen eingegebenen SEPA-Überweisungen.
+		In dieser Liste sehen Sie Ihre SEPA-Überweisungen.
 	</p>
 	
 	<p>
@@ -12,5 +12,12 @@
 		erneut abgesendet werden. Sie können diese jedoch duplizieren,
 		indem Sie mit der rechten Maustaste auf die gewünschte Buchung
 		klicken und anschließend <b>Duplizieren</b> wählen.
+	</p>
+	<p>
+		Die Liste enthaelt lokale Auftraege und abgerufene Bankauftraege. Mit
+		<b>Termin&#252;berweisungen abrufen</b> gleichen Sie den Bankbestand eines Kontos ab.
+		Der Status unterscheidet lokale, vorgemerkte und nicht mehr bei der Bank
+		vorhandene Auftraege. Aeltere Auftraege ohne Bankauftragsnummer koennen
+		beim Abruf zusaetzlich angezeigt werden.
 	</p>
 </form>

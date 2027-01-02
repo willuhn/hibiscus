@@ -83,7 +83,8 @@ public abstract class AbstractPrintSupportSepaTransferList extends AbstractPrint
       table.addHeader(new TextPrint(i18n.tr("Gegenkonto"),fontTinyBold));
       table.addHeader(new TextPrint(i18n.tr("Zweck"),fontTinyBold));
       table.addHeader(new TextPrint(i18n.tr("Betrag"),fontTinyBold));
-      table.addHeader(new TextPrint(i18n.tr("Ausgeführt"),fontTinyBold));
+      table.addHeader(new TextPrint(this instanceof PrintSupportAuslandsUeberweisungList ?
+          i18n.tr("Status") : i18n.tr("Ausgeführt"),fontTinyBold));
 
       BaseUeberweisung[] list = (BaseUeberweisung[]) data;
 
@@ -103,7 +104,10 @@ public abstract class AbstractPrintSupportSepaTransferList extends AbstractPrint
         table.add(new TextPrint(i18n.tr("{0}\nIBAN {1}, BIC {2} ({3})",u.getGegenkontoName(),HBCIProperties.formatIban(u.getGegenkontoNummer()),u.getGegenkontoBLZ(),HBCIProperties.getNameForBank(u.getGegenkontoBLZ())),style));
         table.add(new TextPrint(usage,style));
         table.add(new TextPrint(HBCI.DECIMALFORMAT.format(u.getBetrag()) + " " + k.getWaehrung(),style));
-        if (ausgefuehrt != null)
+        String bankStatus = bankStatus(u);
+        if (bankStatus != null)
+          table.add(new TextPrint(bankStatus,style));
+        else if (ausgefuehrt != null)
           table.add(new TextPrint(HBCI.DATEFORMAT.format(ausgefuehrt),style));
         else
           table.add(new TextPrint(i18n.tr(u.ausgefuehrt() ? "ja" : "nein"),style));

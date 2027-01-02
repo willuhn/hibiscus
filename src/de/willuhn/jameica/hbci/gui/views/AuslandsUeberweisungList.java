@@ -19,6 +19,7 @@ import de.willuhn.jameica.gui.parts.ButtonArea;
 import de.willuhn.jameica.hbci.HBCI;
 import de.willuhn.jameica.hbci.gui.action.AuslandsUeberweisungImport;
 import de.willuhn.jameica.hbci.gui.action.AuslandsUeberweisungNew;
+import de.willuhn.jameica.hbci.gui.action.KontoFetchSepaTerminUeberweisungen;
 import de.willuhn.jameica.hbci.gui.controller.AuslandsUeberweisungControl;
 import de.willuhn.jameica.hbci.io.print.PrintSupportAuslandsUeberweisungList;
 import de.willuhn.jameica.system.Application;
@@ -51,6 +52,7 @@ public class AuslandsUeberweisungList extends AbstractView
     GUI.getView().addPanelButton(print);
 
     ButtonArea buttons = table.getButtons();
+    buttons.addButton(i18n.tr("Termin\u00fcberweisungen abrufen..."),new KontoFetchSepaTerminUeberweisungen(),null,false,"mail-send-receive.png");
     buttons.addButton(i18n.tr("Importieren..."),new AuslandsUeberweisungImport(),null,false,"document-open.png");
     buttons.addButton(i18n.tr("Neue SEPA-Überweisung"), new AuslandsUeberweisungNew(),null,false,"text-x-generic.png");
 

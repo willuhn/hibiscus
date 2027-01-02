@@ -21,6 +21,7 @@ import de.willuhn.jameica.hbci.synchronize.SynchronizeBackend;
 import de.willuhn.jameica.hbci.synchronize.SynchronizeEngine;
 import de.willuhn.jameica.hbci.synchronize.jobs.SynchronizeJob;
 import de.willuhn.jameica.hbci.synchronize.jobs.SynchronizeJobSepaUeberweisung;
+import de.willuhn.jameica.hbci.synchronize.jobs.SynchronizeJobSepaTerminUeberweisungEdit;
 import de.willuhn.jameica.messaging.StatusBarMessage;
 import de.willuhn.jameica.services.BeanService;
 import de.willuhn.jameica.system.Application;
@@ -51,9 +52,12 @@ public class AuslandsUeberweisungExecute implements Action
 		try
 		{
 			final AuslandsUeberweisung u = (AuslandsUeberweisung) context;
+      final boolean bankauftrag = u.getOrderID() != null;
 			
-			if (u.ausgefuehrt())
+			if (u.ausgefuehrt() && !bankauftrag)
 				throw new ApplicationException(i18n.tr("Überweisung wurde bereits ausgeführt"));
+      if (bankauftrag && !u.canChange())
+        throw new ApplicationException(i18n.tr("Der Bankauftrag kann nicht ge\u00e4ndert werden. Bitte zuerst die Terminauftr\u00e4ge abrufen."));
 
 			if (u.isNewObject())
 				u.store(); // wir speichern bei Bedarf selbst.
@@ -91,7 +95,7 @@ public class AuslandsUeberweisungExecute implements Action
 			}
 
 	    Konto konto = u.getKonto();
-	    Class<SynchronizeJobSepaUeberweisung> type = SynchronizeJobSepaUeberweisung.class;
+	    Class<? extends SynchronizeJob> type = bankauftrag ? SynchronizeJobSepaTerminUeberweisungEdit.class : SynchronizeJobSepaUeberweisung.class;
 
 	    BeanService bs = Application.getBootLoader().getBootable(BeanService.class);
 	    SynchronizeEngine engine   = bs.get(SynchronizeEngine.class);

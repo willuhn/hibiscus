@@ -335,7 +335,7 @@ public class HBCISynchronizeBackend extends AbstractSynchronizeBackend<HBCISynch
 
           Logger.info("adding job " + hbciJob.getIdentifier() + " to queue");
 
-          HBCIJob j = handler.newJob(hbciJob.getIdentifier());
+          HBCIJob j = hbciJob.createJob(handler);
           this.dumpJob(j);
           hbciJob.setJob(j);
           j.addToQueue();
@@ -404,7 +404,8 @@ public class HBCISynchronizeBackend extends AbstractSynchronizeBackend<HBCISynch
         if (followers != null && followers.size() > 0)
         {
           Logger.info("executing follower jobs");
-          this.executeJobs(monitor, followers, ok);
+          // Auch ein fehlgeschlagener Aenderungs-Folgejob muss den Gesamtauftrag als fehlerhaft markieren.
+          ok = this.executeJobs(monitor, followers, ok);
         }
       }
       
@@ -613,5 +614,4 @@ public class HBCISynchronizeBackend extends AbstractSynchronizeBackend<HBCISynch
     }
   }
 }
-
 

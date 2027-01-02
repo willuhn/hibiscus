@@ -20,6 +20,8 @@ import org.eclipse.swt.graphics.Point;
 import de.willuhn.jameica.gui.util.Font;
 import de.willuhn.jameica.gui.util.SWTUtil;
 import de.willuhn.jameica.hbci.HBCI;
+import de.willuhn.jameica.hbci.rmi.AuslandsUeberweisung;
+import de.willuhn.jameica.hbci.rmi.BaseUeberweisung;
 import de.willuhn.jameica.print.PrintSupport;
 import de.willuhn.jameica.system.Application;
 import de.willuhn.jameica.system.Settings;
@@ -121,6 +123,28 @@ public abstract class AbstractPrintSupport implements PrintSupport
    */
   void customize(PagePrint page) throws ApplicationException
   {
+  }
+
+  /**
+   * Liefert den Bankstatus, sofern ein Bankbestand zugeordnet ist.
+   * @param transfer der Auftrag.
+   * @return der Status oder null fuer andere Auftraege.
+   * @throws RemoteException
+   */
+  String bankStatus(BaseUeberweisung transfer) throws RemoteException
+  {
+    if (!(transfer instanceof AuslandsUeberweisung))
+      return null;
+    AuslandsUeberweisung u = (AuslandsUeberweisung) transfer;
+    if (Boolean.parseBoolean(u.getMeta("transfer.bank.refresh",null)))
+      return i18n.tr("Bei der Bank eingereicht (Abruf erforderlich)");
+    if (u.getOrderID() != null || u.getMeta("transfer.bank.anonymous",null) != null)
+      return i18n.tr("Bei der Bank vorgemerkt");
+    if (Boolean.parseBoolean(u.getMeta("transfer.bank.missing",null)))
+      return i18n.tr("Nicht mehr bei der Bank");
+    if (Boolean.parseBoolean(u.getMeta("transfer.bank.submitted",null)))
+      return i18n.tr("Bei der Bank eingereicht (Abruf erforderlich)");
+    return null;
   }
 
   /**

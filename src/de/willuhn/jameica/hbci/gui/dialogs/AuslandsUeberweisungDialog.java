@@ -73,7 +73,8 @@ public class AuslandsUeberweisungDialog extends AbstractExecuteDialog
     }
 
     group.addHeadline(i18n.tr("Verwendungszweck"));
-    group.addText(VerwendungszweckUtil.evaluate(VerwendungszweckUtil.toString(ueb,"\n")),false);
+    String zweck = VerwendungszweckUtil.toString(ueb,"\n");
+    group.addText(ueb.getOrderID() != null ? zweck : VerwendungszweckUtil.evaluate(zweck),false);
     
     super.paint(parent);
     getShell().setMinimumSize(getShell().computeSize(SWT.DEFAULT,SWT.DEFAULT));

@@ -17,4 +17,13 @@
     Fälligkeitsdatum von der Bank ausgeführt.
   </p>
   
+  <p>
+    Vorgemerkte Bankauftraege koennen im Rahmen der Bankberechtigungen
+    geaendert oder bei der Bank geloescht werden. Vor der Bankaktion ruft
+    Hibiscus den Auftrag erneut ab und bricht bei Abweichungen ab. Ohne
+    eindeutige Bankauftragsnummer ist keine Bankbearbeitung moeglich.
+    Aenderungen werden erst nach Bestaetigung durch die Bank und erneutem
+    Abruf in den lokalen Bankbestand uebernommen.
+    Die Auftragswiederholung ist eine lokale Hibiscus-Funktion.
+  </p>
 </form>
