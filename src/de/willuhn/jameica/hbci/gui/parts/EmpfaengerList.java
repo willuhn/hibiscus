@@ -164,9 +164,7 @@ public class EmpfaengerList extends TablePart implements Part
           Object o = item.getData();
           if (o == null || !(o instanceof Address))
             return;
-          if (o instanceof HibiscusAddress)
-            item.setForeground(Color.FOREGROUND.getSWTColor());
-          else
+          if (!(o instanceof HibiscusAddress))
             item.setForeground(Color.COMMENT.getSWTColor());
         }
         catch (Exception e)

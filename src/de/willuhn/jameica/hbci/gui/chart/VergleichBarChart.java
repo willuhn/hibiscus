@@ -10,6 +10,8 @@
 
 package de.willuhn.jameica.hbci.gui.chart;
 
+import de.willuhn.jameica.hbci.gui.ColorUtil;
+
 import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -68,8 +70,8 @@ public class VergleichBarChart extends AbstractChart
 
     ////////////////////////////////////////////////////////////////////////////
     // Farben des Charts
-    getChart().setBackground(GUI.getDisplay().getSystemColor(SWT.COLOR_WHITE));
-    getChart().setBackgroundInPlotArea(GUI.getDisplay().getSystemColor(SWT.COLOR_WHITE));
+    getChart().setBackground(ColorUtil.chartBackground());
+    getChart().setBackgroundInPlotArea(ColorUtil.chartBackground());
     //
     ////////////////////////////////////////////////////////////////////////////
     
@@ -78,7 +80,7 @@ public class VergleichBarChart extends AbstractChart
     {
       ITitle title = getChart().getTitle();
       title.setText(this.getTitle());
-      title.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_DARK_GRAY));
+      title.setForeground(ColorUtil.chartForeground());
       title.setFont(Font.BOLD.getSWTFont());
     }
     //
@@ -91,7 +93,7 @@ public class VergleichBarChart extends AbstractChart
       legend.setFont(Font.SMALL.getSWTFont());
       legend.setVisible(true);
       legend.setPosition(SWT.RIGHT);
-      legend.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_DARK_GRAY));
+      legend.setForeground(ColorUtil.chartForeground());
     }
     //
     ////////////////////////////////////////////////////////////////////////////
@@ -112,7 +114,7 @@ public class VergleichBarChart extends AbstractChart
 
       IAxisTick tick = axis.getTick();
       tick.setFormat(HBCI.DATEFORMAT);
-      tick.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_DARK_GRAY));
+      tick.setForeground(ColorUtil.chartForeground());
       
       axis.setCategorySeries(this.getCategoryNames());
       axis.enableCategory(true);
@@ -129,7 +131,7 @@ public class VergleichBarChart extends AbstractChart
       
       IAxisTick tick = axis.getTick();
       tick.setFormat(HBCI.DECIMALFORMAT);
-      tick.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_DARK_GRAY));
+      tick.setForeground(ColorUtil.chartForeground());
     }
     //
     ////////////////////////////////////////////////////////////////////////////
@@ -142,7 +144,7 @@ public class VergleichBarChart extends AbstractChart
       ISeriesLabel label = barSeries.getLabel();
       label.setFont(Font.SMALL.getSWTFont());
       label.setFormat(HBCI.DECIMALFORMAT.toPattern());
-      label.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_BLACK));
+      label.setForeground(ColorUtil.chartForeground());
       label.setVisible(true);
     }
     
@@ -154,7 +156,7 @@ public class VergleichBarChart extends AbstractChart
       ISeriesLabel label = barSeries.getLabel();
       label.setFont(Font.SMALL.getSWTFont());
       label.setFormat(HBCI.DECIMALFORMAT.toPattern());
-      label.setForeground(GUI.getDisplay().getSystemColor(SWT.COLOR_BLACK));
+      label.setForeground(ColorUtil.chartForeground());
       label.setVisible(true);
     }
 

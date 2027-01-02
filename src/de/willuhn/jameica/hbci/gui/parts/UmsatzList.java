@@ -155,10 +155,7 @@ public class UmsatzList extends TablePart implements Extendable
             ColorUtil.setForeground(item,5,u.getBetrag());
             ColorUtil.setForeground(item,6,u.getUmsatzTyp());
 
-            // Saldo nicht mit einfaerben, dass irritiert sonst,
-            // wenn die Buchung zwar einen negativen Betrag hat,
-            // der Saldo aber einen positiven (und umgekehrt)
-            item.setForeground(7,Color.FOREGROUND.getSWTColor());
+            // Saldo nicht mit einfaerben: native Vordergrundfarbe lassen
           }
 
           item.setText(1,u.hasFlag(Umsatz.FLAG_CHECKED) ? "\u2705" : "");
